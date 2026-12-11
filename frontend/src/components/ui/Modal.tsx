@@ -51,26 +51,23 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-black/60 transition-opacity"
         onClick={onClose}
       />
       
-      {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
         <div 
           className={cn(
-            'relative w-full bg-white rounded-lg shadow-xl',
+            'relative w-full bg-card-bg border border-card-border rounded-lg shadow-xl animate-fade-in transition-colors duration-200',
             sizeClasses[size]
           )}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           {(title || showCloseButton) && (
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+            <div className="flex items-center justify-between p-6 border-b border-card-border">
               {title && (
-                <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+                <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
               )}
               {showCloseButton && (
                 <Button
@@ -85,7 +82,6 @@ export const Modal: React.FC<ModalProps> = ({
             </div>
           )}
           
-          {/* Content */}
           <div className="p-6">
             {children}
           </div>

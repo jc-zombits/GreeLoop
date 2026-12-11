@@ -3,29 +3,37 @@ import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background',
   {
     variants: {
       variant: {
-        default: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
-        primary: 'bg-green-100 text-green-800 hover:bg-green-200',
-        secondary: 'bg-blue-100 text-blue-800 hover:bg-blue-200',
-        success: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200',
-        warning: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200',
-        danger: 'bg-red-100 text-red-800 hover:bg-red-200',
-        info: 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200',
-        outline: 'border border-gray-200 text-gray-600 hover:bg-gray-50'
+        default:
+          'bg-surface-muted text-text-secondary hover:bg-surface-hover',
+        primary:
+          'bg-primary-50 text-primary hover:bg-primary-light',
+        secondary:
+          'bg-info/15 text-info hover:bg-info/25',
+        success:
+          'bg-success/15 text-success hover:bg-success/25',
+        warning:
+          'bg-warning/15 text-warning hover:bg-warning/25',
+        danger:
+          'bg-danger/15 text-danger hover:bg-danger/25',
+        info:
+          'bg-primary/15 text-primary hover:bg-primary/25',
+        outline:
+          'border border-card-border text-text-secondary hover:bg-surface-hover',
       },
       size: {
         sm: 'px-2 py-0.5 text-xs',
         md: 'px-2.5 py-0.5 text-xs',
-        lg: 'px-3 py-1 text-sm'
-      }
+        lg: 'px-3 py-1 text-sm',
+      },
     },
     defaultVariants: {
       variant: 'default',
-      size: 'md'
-    }
+      size: 'md',
+    },
   }
 );
 
@@ -51,7 +59,6 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
 
 Badge.displayName = 'Badge';
 
-// Predefined status badges
 export const StatusBadge: React.FC<{ status: string; className?: string }> = ({ 
   status, 
   className 
@@ -85,7 +92,6 @@ export const StatusBadge: React.FC<{ status: string; className?: string }> = ({
   );
 };
 
-// Category badge
 export const CategoryBadge: React.FC<{ category: string; className?: string }> = ({ 
   category, 
   className 
@@ -95,7 +101,6 @@ export const CategoryBadge: React.FC<{ category: string; className?: string }> =
   </Badge>
 );
 
-// Priority badge
 export const PriorityBadge: React.FC<{ priority: 'low' | 'medium' | 'high'; className?: string }> = ({ 
   priority, 
   className 

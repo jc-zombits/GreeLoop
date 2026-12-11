@@ -224,7 +224,11 @@ class ApiClient {
   private defaultHeaders: Record<string, string>;
 
   constructor() {
-    this.baseURL = API_BASE_URL;
+    if (typeof window !== 'undefined') {
+      this.baseURL = '';
+    } else {
+      this.baseURL = API_BASE_URL;
+    }
     this.defaultHeaders = {};
   }
 

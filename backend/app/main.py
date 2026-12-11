@@ -44,12 +44,32 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_HOSTS if settings.ENVIRONMENT == "production" else [
-        "http://localhost:3000",  # Frontend Next.js
+        "http://localhost:3000",
         "http://127.0.0.1:3000",
-        "http://localhost:3009",  # Frontend Next.js en puerto fijo
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "http://localhost:3002",
+        "http://127.0.0.1:3002",
+        "http://localhost:3003",
+        "http://127.0.0.1:3003",
+        "http://localhost:3004",
+        "http://127.0.0.1:3004",
+        "http://localhost:3005",
+        "http://127.0.0.1:3005",
+        "http://localhost:3006",
+        "http://127.0.0.1:3006",
+        "http://localhost:3007",
+        "http://127.0.0.1:3007",
+        "http://localhost:3008",
+        "http://127.0.0.1:3008",
+        "http://localhost:3009",
         "http://127.0.0.1:3009",
-        "http://localhost:8000",  # Docs
-        "http://localhost:8080",  # Desarrollo adicional
+        "http://localhost:3010",
+        "http://127.0.0.1:3010",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
     ],
     allow_credentials=True,
     allow_methods=["*"],

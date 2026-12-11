@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, User, Bell, Settings, LogOut, Plus, Search, ChevronDown, Gift, Users, Calendar, BookOpen, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import { isUser } from '@/types';
@@ -94,14 +95,14 @@ export const Header: React.FC = () => {
   const navigation = user ? getPrivateNavigation() : publicNavigation;
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
+    <header className="bg-header-bg border-header-border shadow-sm backdrop-blur-sm sticky top-0 z-50 transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2">
               <Image src="/greenloop-logo.svg" alt="GreenLoop" width={32} height={32} />
-              <span className="text-xl font-bold text-gray-900">GreenLoop</span>
+              <span className="text-xl font-bold text-text-primary">GreenLoop</span>
             </Link>
           </div>
 
@@ -114,8 +115,8 @@ export const Header: React.FC = () => {
                 className={cn(
                   'px-3 py-2 rounded-md text-sm font-medium transition-colors',
                   pathname === item.href
-                    ? 'text-green-600 bg-green-50'
-                    : 'text-gray-700 hover:text-green-600 hover:bg-green-50'
+                    ? 'text-primary bg-primary-50'
+                    : 'text-text-secondary hover:text-primary hover:bg-primary-50'
                 )}
               >
                 {item.name}
@@ -130,8 +131,8 @@ export const Header: React.FC = () => {
                   className={cn(
                     'px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1',
                     companyDropdownOpen || ['/contributions', '/contributions/new', '/contributions/requests', '/contributions/categories'].some(path => pathname.startsWith(path))
-                      ? 'text-green-600 bg-green-50'
-                      : 'text-gray-700 hover:text-green-600 hover:bg-green-50'
+                      ? 'text-primary bg-primary-50'
+                      : 'text-text-secondary hover:text-primary hover:bg-primary-50'
                   )}
                 >
                   Contribuciones
@@ -142,7 +143,7 @@ export const Header: React.FC = () => {
                 </button>
                 
                 {companyDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                  <div className="absolute top-full left-0 mt-1 w-56 bg-dropdown-bg rounded-md shadow-lg border border-card-border py-1 z-50 animate-fade-in">
                     {companyDropdownOptions.map((option) => {
                       const Icon = option.icon;
                       return (
@@ -150,7 +151,7 @@ export const Header: React.FC = () => {
                           key={option.name}
                           href={option.href}
                           onClick={() => setCompanyDropdownOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-600 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-primary-50 hover:text-primary transition-colors"
                         >
                           <Icon className="h-4 w-4" />
                           {option.name}
@@ -169,8 +170,8 @@ export const Header: React.FC = () => {
                 className={cn(
                   'px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1',
                   moreMenuOpen || ['/education', '/events'].some(path => pathname.startsWith(path))
-                    ? 'text-green-600 bg-green-50'
-                    : 'text-gray-700 hover:text-green-600 hover:bg-green-50'
+                    ? 'text-primary bg-primary-50'
+                    : 'text-text-secondary hover:text-primary hover:bg-primary-50'
                 )}
               >
                 Más
@@ -181,7 +182,7 @@ export const Header: React.FC = () => {
               </button>
               
               {moreMenuOpen && (
-                <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                <div className="absolute top-full left-0 mt-1 w-56 bg-dropdown-bg rounded-md shadow-lg border border-card-border py-1 z-50 animate-fade-in">
                   {moreMenuOptions.map((option) => {
                     const Icon = option.icon;
                     return (
@@ -189,7 +190,7 @@ export const Header: React.FC = () => {
                         key={option.name}
                         href={option.href}
                         onClick={() => setMoreMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-600 transition-colors"
+                        className="flex items-center gap-3 px-4 py-2 text-sm text-text-secondary hover:bg-primary-50 hover:text-primary transition-colors"
                       >
                         <Icon className="h-4 w-4" />
                         {option.name}
@@ -202,13 +203,13 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
             {user ? (
               <>
                 {/* Botón dinámico según tipo de usuario */}
                 {userType === 'company' && (
                   <Link href="/exchanges">
-                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                    <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
                       <Search className="h-4 w-4 mr-1" />
                       <span className="hidden sm:inline">Intercambios</span>
                     </Button>
@@ -216,7 +217,7 @@ export const Header: React.FC = () => {
                 )}
                 {userType !== 'company' && (!isUser(user) || !user.is_admin) && (
                   <Link href="/items/new">
-                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                    <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
                       <Plus className="h-4 w-4 mr-1" />
                       <span className="hidden sm:inline">Publicar</span>
                     </Button>
@@ -226,7 +227,7 @@ export const Header: React.FC = () => {
                 {/* Botón Admin visible solo para usuarios administradores */}
                 {userType !== 'company' && isUser(user) && user.is_admin && (
                   <Link href="/admin">
-                    <Button size="sm" variant="outline" className="border-green-600 text-green-700 hover:bg-green-50">
+                    <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary-50">
                       <Shield className="h-4 w-4 mr-1" />
                       <span className="hidden sm:inline">Admin</span>
                     </Button>
@@ -235,22 +236,25 @@ export const Header: React.FC = () => {
                 
                 {/* Notificaciones */}
                 <Link href="/notifications">
-                  <Button variant="ghost" size="sm" className="relative">
+                  <Button variant="ghost" size="sm" className="relative text-text-secondary hover:text-primary hover:bg-primary-50">
                     <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 bg-danger text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </span>
                     )}
                   </Button>
                 </Link>
+
+                {/* Theme Toggle */}
+                <ThemeToggle size="sm" />
                 
                 {/* Perfil */}
                 <div className="relative" ref={profileMenuRef}>
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-1 border-card-border text-text-secondary hover:text-primary"
                     onClick={() => setProfileMenuOpen(!profileMenuOpen)}
                     onMouseEnter={() => setProfileMenuOpen(true)}
                   >
@@ -267,13 +271,13 @@ export const Header: React.FC = () => {
                   {/* Dropdown menu */}
                   {profileMenuOpen && (
                     <div 
-                      className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200"
+                      className="absolute right-0 mt-2 w-48 bg-dropdown-bg rounded-md shadow-lg py-1 z-50 border border-card-border animate-fade-in"
                       onMouseEnter={() => setProfileMenuOpen(true)}
                       onMouseLeave={() => setProfileMenuOpen(false)}
                     >
                       <Link 
                         href="/profile" 
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                        className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors"
                         onClick={() => setProfileMenuOpen(false)}
                       >
                         <User className="h-4 w-4 inline mr-2" />
@@ -281,19 +285,19 @@ export const Header: React.FC = () => {
                       </Link>
                       <Link 
                         href="/settings" 
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                        className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors"
                         onClick={() => setProfileMenuOpen(false)}
                       >
                         <Settings className="h-4 w-4 inline mr-2" />
                         Configuración
                       </Link>
-                      <hr className="my-1 border-gray-200" />
+                      <hr className="my-1 border-card-border" />
                       <button
                         onClick={() => {
                           logout();
                           setProfileMenuOpen(false);
                         }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                        className="block w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-surface-hover hover:text-danger transition-colors"
                       >
                         <LogOut className="h-4 w-4 inline mr-2" />
                         Cerrar Sesión
@@ -304,13 +308,15 @@ export const Header: React.FC = () => {
               </>
             ) : (
               <>
+                {/* Theme Toggle (visible también sin sesión) */}
+                <ThemeToggle size="sm" />
                 <Link href="/auth?mode=login">
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="border-card-border text-text-secondary">
                     Iniciar Sesión
                   </Button>
                 </Link>
                 <Link href="/auth?mode=register">
-                  <Button size="sm">
+                  <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
                     Registrarse
                   </Button>
                 </Link>
@@ -318,10 +324,11 @@ export const Header: React.FC = () => {
             )}
             
             {/* Mobile menu button */}
-            <div className="md:hidden">
+            <div className="md:hidden ml-1">
               <Button
                 variant="ghost"
                 size="sm"
+                className="text-text-secondary hover:text-primary"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
                 {mobileMenuOpen ? (
@@ -337,8 +344,8 @@ export const Header: React.FC = () => {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t border-gray-200">
+        <div className="md:hidden border-t border-header-border">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-header-bg">
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -346,8 +353,8 @@ export const Header: React.FC = () => {
                 className={cn(
                   'block px-3 py-2 rounded-md text-base font-medium transition-colors',
                   pathname === item.href
-                    ? 'text-green-600 bg-green-50'
-                    : 'text-gray-700 hover:text-green-600 hover:bg-green-50'
+                    ? 'text-primary bg-primary-50'
+                    : 'text-text-secondary hover:text-primary hover:bg-primary-50'
                 )}
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -365,8 +372,8 @@ export const Header: React.FC = () => {
                   className={cn(
                     'block px-3 py-2 rounded-md text-base font-medium transition-colors',
                     pathname === option.href
-                      ? 'text-green-600 bg-green-50'
-                      : 'text-gray-700 hover:text-green-600 hover:bg-green-50'
+                      ? 'text-primary bg-primary-50'
+                      : 'text-text-secondary hover:text-primary hover:bg-primary-50'
                   )}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -377,12 +384,12 @@ export const Header: React.FC = () => {
             })}
             
             {/* Mobile user actions */}
-            <div className="pt-4 border-t border-gray-200">
+            <div className="pt-4 border-t border-card-border">
               {user ? (
                 <>
                   <Link
                     href="/items/new"
-                    className="block px-3 py-2 rounded-md text-base font-medium text-green-600 bg-green-50 font-semibold"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-primary bg-primary-50 font-semibold"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <Plus className="h-4 w-4 inline mr-2" />
@@ -390,7 +397,7 @@ export const Header: React.FC = () => {
                   </Link>
                   <Link
                     href="/profile"
-                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-green-600 hover:bg-green-50"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-text-secondary hover:text-primary hover:bg-primary-50"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <User className="h-4 w-4 inline mr-2" />
@@ -401,7 +408,7 @@ export const Header: React.FC = () => {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-green-600 hover:bg-green-50"
+                    className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-text-secondary hover:text-danger hover:bg-surface-hover"
                   >
                     <LogOut className="h-4 w-4 inline mr-2" />
                     Cerrar Sesión
@@ -411,14 +418,14 @@ export const Header: React.FC = () => {
                 <>
                   <Link
                     href="/auth?mode=login"
-                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-green-600 hover:bg-green-50"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-text-secondary hover:text-primary hover:bg-primary-50"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Iniciar Sesión
                   </Link>
                   <Link
                     href="/auth?mode=register"
-                    className="block px-3 py-2 rounded-md text-base font-medium text-green-600 bg-green-50"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-primary bg-primary-50"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Registrarse
