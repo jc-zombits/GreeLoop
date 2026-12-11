@@ -1,0 +1,1 @@
+Para este proyecto que acabo de subir el que llamamos GreenLoop, vas a revisarlo completo y me vas a decir que encontraste, que mejoras se le pueden hacer, que mas cosas se pueden implementar. Basicamente es un proyecto de intercambio sostenible para el cuidado del planeta pero, creo que tiene potencial para otras cosas.
