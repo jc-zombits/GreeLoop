@@ -244,6 +244,19 @@ class UserProfile(UserResponse):
 
 ### APIs REST
 
+> **Nota (v0.4.0):** los fragmentos de esta sección son el diseño original y usan `Session` síncrona. El código real usa `AsyncSession` con `await db.execute(select(...))` y la API vigente está documentada en [API_REFERENCIA.md](API_REFERENCIA.md). Patrón actual:
+>
+> ```python
+> @router.get("/{item_id}")
+> async def get_item(item_id: UUID, db: AsyncSession = Depends(get_db)):
+>     result = await db.execute(select(Item).where(Item.id == item_id))
+>     item = result.scalar_one_or_none()
+>     ...
+>     await db.commit()
+> ```
+>
+> No usar `db.query(...)` ni `db.commit()` sin `await`: sobre `AsyncSession` fallan con error 500.
+
 #### app/api/v1/auth.py
 ```python
 from fastapi import APIRouter, Depends, HTTPException, status

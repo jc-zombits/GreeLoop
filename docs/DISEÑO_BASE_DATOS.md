@@ -1,5 +1,7 @@
 # Diseño de Base de Datos - Trueque Verde 2.0
 
+> **Fuente de verdad:** los modelos SQLAlchemy en `backend/app/models/` y las migraciones de Alembic. Este documento es el diseño original; las tablas `items`, `exchanges` y `categories` se actualizaron en v0.4.0 para reflejar el modelo real. Todas las claves primarias son UUID.
+
 ## Diagrama de Entidad-Relación
 
 ```mermaid
@@ -172,53 +174,57 @@ CREATE INDEX idx_users_city ON users(city);
 
 ```sql
 CREATE TABLE categories (
-    id SERIAL PRIMARY KEY,
+    id UUID PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
+    slug VARCHAR(100) UNIQUE NOT NULL,      -- generado del nombre
     description TEXT,
     icon VARCHAR(100),
-    is_active BOOLEAN DEFAULT true,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    color VARCHAR(7),                       -- "#RRGGBB"
+    image_url VARCHAR(500),
+    is_active BOOLEAN NOT NULL DEFAULT true, -- false = eliminada (borrado lógico)
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    items_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
 
--- Datos iniciales
-INSERT INTO categories (name, description, icon) VALUES
-('Ropa y Accesorios', 'Prendas de vestir, zapatos, bolsos y accesorios', 'clothing'),
-('Hogar y Decoración', 'Muebles, decoración y artículos para el hogar', 'home'),
-('Libros y Medios', 'Libros, revistas, CDs, DVDs y material educativo', 'book'),
-('Deportes y Ocio', 'Equipos deportivos, juegos y artículos de recreación', 'sports'),
-('Electrónicos', 'Dispositivos electrónicos y accesorios tecnológicos', 'electronics'),
-('Otros', 'Artículos que no encajan en otras categorías', 'other');
+-- Las categorías son planas (sin parent_id). Las categorías por defecto están en
+-- Category.get_default_categories() y se cargan con POST /api/v1/categories/import-defaults.
 ```
 
 ### 3. Tabla ITEMS
 
 ```sql
-CREATE TYPE item_condition AS ENUM ('new', 'like_new', 'good', 'fair', 'needs_repair');
-CREATE TYPE item_status AS ENUM ('draft', 'available', 'in_negotiation', 'exchanged', 'paused');
+CREATE TYPE item_condition AS ENUM ('new', 'like_new', 'excellent', 'good', 'fair', 'poor');
+CREATE TYPE item_status AS ENUM ('available', 'reserved', 'exchanged', 'inactive');
 
 CREATE TABLE items (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    category_id INTEGER NOT NULL REFERENCES categories(id),
+    id UUID PRIMARY KEY,
+    owner_id UUID NOT NULL REFERENCES users(id),
+    category_id UUID NOT NULL REFERENCES categories(id),
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
     condition item_condition NOT NULL,
-    status item_status DEFAULT 'draft',
-    latitude DECIMAL(10, 8),
-    longitude DECIMAL(11, 8),
-    city VARCHAR(100),
-    country VARCHAR(100),
-    is_active BOOLEAN DEFAULT true,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    status item_status NOT NULL DEFAULT 'available',
+    estimated_value FLOAT,
+    currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    location_description VARCHAR(500),     -- texto libre: "Medellín, Colombia"
+    latitude FLOAT,
+    longitude FLOAT,
+    is_active BOOLEAN NOT NULL DEFAULT true, -- false = eliminado (borrado lógico)
+    allow_partial_exchange BOOLEAN NOT NULL DEFAULT false,
+    requires_meetup BOOLEAN NOT NULL DEFAULT true,
+    max_distance_km INTEGER NOT NULL DEFAULT 50,
+    preferred_categories TEXT,             -- JSON con IDs de categorías
+    exchange_preferences TEXT,
+    views_count INTEGER NOT NULL DEFAULT 0,
+    favorites_count INTEGER NOT NULL DEFAULT 0,
+    exchange_requests_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    last_viewed_at TIMESTAMP WITH TIME ZONE
 );
-
-CREATE INDEX idx_items_user_id ON items(user_id);
-CREATE INDEX idx_items_category_id ON items(category_id);
-CREATE INDEX idx_items_status ON items(status);
-CREATE INDEX idx_items_location ON items(latitude, longitude);
-CREATE INDEX idx_items_city ON items(city);
-CREATE INDEX idx_items_created_at ON items(created_at DESC);
+-- Índices en owner_id, category_id, condition, status, is_active y title.
 ```
 
 ### 4. Tabla ITEM_IMAGES
@@ -241,24 +247,40 @@ CREATE INDEX idx_item_images_order ON item_images(item_id, order_index);
 ### 5. Tabla EXCHANGES
 
 ```sql
-CREATE TYPE exchange_status AS ENUM ('requested', 'accepted', 'in_progress', 'completed', 'cancelled', 'rejected');
+CREATE TYPE exchange_status AS ENUM (
+    'pending', 'accepted', 'rejected', 'counter_offered',
+    'confirmed', 'in_progress', 'completed', 'cancelled', 'disputed'
+);
 
 CREATE TABLE exchanges (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    requester_id UUID NOT NULL REFERENCES users(id),
-    owner_id UUID NOT NULL REFERENCES users(id),
+    id UUID PRIMARY KEY,
+    requester_id UUID NOT NULL REFERENCES users(id),   -- quien propone
+    owner_id UUID NOT NULL REFERENCES users(id),       -- dueño del ítem pedido
     requested_item_id UUID NOT NULL REFERENCES items(id),
     offered_item_id UUID REFERENCES items(id),
-    status exchange_status DEFAULT 'requested',
-    requester_message TEXT,
-    requested_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    status exchange_status NOT NULL DEFAULT 'pending',
+    initial_message TEXT,
+    rejection_reason TEXT,
+    completion_notes TEXT,
+    meeting_location VARCHAR(500),
+    meeting_datetime TIMESTAMP WITH TIME ZONE,
+    meeting_confirmed_by_requester BOOLEAN NOT NULL DEFAULT false,
+    meeting_confirmed_by_owner BOOLEAN NOT NULL DEFAULT false,
+    completed_by_requester BOOLEAN NOT NULL DEFAULT false,
+    completed_by_owner BOOLEAN NOT NULL DEFAULT false,
+    requires_additional_payment BOOLEAN NOT NULL DEFAULT false,
+    additional_payment_amount VARCHAR(50),
+    additional_payment_description TEXT,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     accepted_at TIMESTAMP WITH TIME ZONE,
+    rejected_at TIMESTAMP WITH TIME ZONE,
+    confirmed_at TIMESTAMP WITH TIME ZONE,
     completed_at TIMESTAMP WITH TIME ZONE,
-    cancelled_at TIMESTAMP WITH TIME ZONE,
-    cancellation_reason TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    cancelled_at TIMESTAMP WITH TIME ZONE
 );
+-- El flujo usa pending → accepted → confirmed → in_progress → completed (más rejected/cancelled).
+-- counter_offered y disputed existen en el modelo pero aún no se usan.
 
 CREATE INDEX idx_exchanges_requester_id ON exchanges(requester_id);
 CREATE INDEX idx_exchanges_owner_id ON exchanges(owner_id);

@@ -1,5 +1,38 @@
 # Changelog
 
+## v0.4.0 (2026-12-10)
+
+### Seguridad
+- Se dejan de versionar credenciales y datos locales: `iniciar servicios de greenloop.txt`, `backend/.env.backup` y `backend/greenloop.db`. El `.gitignore` excluye ahora `.env.*`, `*.db`, `*.sqlite3` y `backend/uploads/`.
+  - **Acción requerida:** esos archivos siguen en el historial de git; hay que cambiar las contraseñas de administrador y generar un `SECRET_KEY`/`JWT_SECRET_KEY` nuevos.
+- `POST /auth/verify-email` exige un token firmado cuyo email coincida con la cuenta (antes cualquiera podía verificar cualquier email). Nuevo envío de token en `/auth/request-email-verification`.
+- El perfil público (`GET /users/{id}`) respeta `show_email`, `show_phone` y `show_location`.
+- La respuesta al crear un ítem ya no incluye el email del dueño.
+- Avatares e imágenes de ítems solo aceptan extensiones de imagen permitidas.
+- En el chat de un intercambio solo pueden escribir sus dos participantes.
+- Los usuarios que no son dueños no pueden ver ítems inactivos o no disponibles.
+
+### Backend
+- **Migración a SQLAlchemy async:** unos 120 usos de la API síncrona (`db.query`, `db.commit`) sobre `AsyncSession` fallaban con error 500. Se migraron `auth`, `users`, `items`, `exchanges`, `messages` y `categories`, y se ajustaron al modelo real (campos y estados que ya no existían).
+- **Intercambios:** flujo completo propuesta → aceptar → encuentro → confirmación de ambas partes → completado por ambas partes. Reserva y liberación de ítems, contadores de intercambios por usuario y cancelación automática de propuestas rivales. Las acciones devuelven el detalle completo del intercambio.
+- **Auth:** `/auth/refresh` respondía siempre 401 (validaba el token como access); corregido. Los tokens incluyen `jti` para que dos inicios de sesión en el mismo segundo no choquen. Nueva variable `FRONTEND_URL` para los enlaces de los correos.
+- **Users:** `/users/search` y `/users/me/*` ya no quedan capturadas por `/users/{user_id}`; editar el perfil ya no falla; búsqueda alineada con su esquema.
+- **Categories:** reescrito para el modelo plano (sin subcategorías); exportación real a CSV/JSON.
+- **Community:** el conteo de ítems activos usaba un método como si fuera columna.
+
+### Frontend
+- Modo oscuro con `useTheme` y `ThemeToggle`; layout y componentes `ui` adaptados.
+- `next.config.ts` (reemplaza a `next.config.js`) con proxy de `/api` y `/uploads` al backend.
+- `apiClient` usa rutas relativas en el navegador para pasar por el proxy.
+
+### Tests
+- Nueva batería con pytest + pytest-asyncio + httpx sobre SQLite en memoria (`backend/tests/`, 22 casos). Se ejecuta con `python -m pytest -q` desde `backend/`.
+
+### Notas de despliegue
+- Sin migraciones de base de datos.
+- Definir `FRONTEND_URL` en producción para que los enlaces de los correos apunten al dominio correcto.
+- El frontend debe adaptarse a que las acciones de intercambio devuelven el intercambio completo (pendiente).
+
 ## v0.3.0 (2025-10-06)
 
 ### Mejoras de UI (Admin)

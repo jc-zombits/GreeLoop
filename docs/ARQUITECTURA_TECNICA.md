@@ -9,18 +9,19 @@ Trueque Verde 2.0 es una plataforma de economía circular que facilita el interc
 ### Backend
 - **Framework**: FastAPI (Python)
 - **Base de Datos**: PostgreSQL
-- **ORM**: SQLAlchemy + Alembic (migraciones)
-- **Cache**: Redis
-- **Tareas Asíncronas**: Celery
+- **ORM**: SQLAlchemy 2.0 async (`AsyncSession` + asyncpg) + Alembic (migraciones)
+- **Cache**: Redis *(previsto, aún no se usa)*
+- **Tareas Asíncronas**: Celery *(previsto, aún no se usa)*
+- **Tests**: pytest + pytest-asyncio + httpx sobre SQLite en memoria (`backend/tests/`)
 - **Autenticación**: JWT + OAuth2
 - **Contenedores**: Docker
 - **Correo electrónico**: SMTP (STARTTLS) vía `app/utils/email.py`
 
 ### Frontend
-- **Framework**: React + Next.js
-- **HTTP Client**: Axios
-- **Estilos**: TailwindCSS + Ant Design
-- **Estado Global**: Redux
+- **Framework**: Next.js 15 (App Router) + React 19
+- **HTTP Client**: `fetch` con el envoltorio `apiClient` (`frontend/src/lib/api.ts`)
+- **Estilos**: TailwindCSS 4 + componentes propios, con modo oscuro
+- **Estado Global**: hooks y contexto (`useAuth`, `useTheme`)
 - **Mapas**: Leaflet/Google Maps
 
 ### DevOps (Por definir)
@@ -78,17 +79,21 @@ Trueque Verde 2.0 es una plataforma de economía circular que facilita el interc
 ## Seguridad
 
 ### Autenticación y Autorización
-- JWT tokens con refresh tokens
-- OAuth2 para login social
-- RBAC (Role-Based Access Control)
-- Rate limiting
-- Recuperación de contraseña con tokens firmados y validación de email
+- ✅ JWT con access y refresh tokens; cada token lleva `jti` único y se guarda en `user_sessions` (logout y revocación)
+- ✅ Recuperación de contraseña y verificación de email con tokens firmados ligados al email
+- ✅ Roles básicos: usuario, empresa y administrador (`ADMIN_EMAILS` / `admin_users`)
+- ✅ Autorización por recurso: solo dueños editan sus ítems; solo participantes ven y actúan sobre un intercambio
+- ⏳ OAuth2 para login social
+- ⏳ Rate limiting (login, correos)
+- ⏳ Tokens de recuperación de un solo uso
 
 ### Protección de Datos
 - Encriptación en tránsito (HTTPS/TLS)
 - Encriptación en reposo
-- Validación y sanitización de inputs
-- CORS configurado apropiadamente
+- Validación y sanitización de inputs (Pydantic; solo extensiones de imagen en subidas)
+- Perfil público que respeta las preferencias de privacidad del usuario
+- Secretos fuera del repositorio (`.env`, bases locales y credenciales en `.gitignore`)
+- CORS configurado apropiadamente (⏳ revisar `ALLOWED_HOSTS` para producción)
 
 ## Escalabilidad
 
@@ -129,9 +134,9 @@ Trueque Verde 2.0 es una plataforma de economía circular que facilita el interc
 - Redis local
 
 ### Testing
-- Ambiente de integración continua
-- Base de datos de testing
-- Mocks para servicios externos
+- ✅ Tests de API con base SQLite en memoria (`cd backend && python -m pytest -q`)
+- ⏳ Ambiente de integración continua (ejecutar los tests en cada push)
+- Mocks para servicios externos (correo)
 
 ### Staging
 - Réplica del ambiente de producción

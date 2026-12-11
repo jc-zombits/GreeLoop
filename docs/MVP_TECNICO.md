@@ -48,19 +48,22 @@ Desarrollar una versión mínima viable de la plataforma de trueque sostenible q
 ### 3. Sistema de Intercambios
 
 #### Proceso de Intercambio
-- [ ] Solicitar intercambio
-- [ ] Proponer objeto a cambio
-- [ ] Chat básico entre usuarios
-- [ ] Aceptar/rechazar propuesta
-- [ ] Confirmar intercambio completado
-- [ ] Sistema de calificación post-intercambio
+- [x] Solicitar intercambio
+- [x] Proponer objeto a cambio
+- [x] Chat básico entre usuarios (por intercambio, solo entre participantes)
+- [x] Aceptar/rechazar propuesta
+- [x] Acordar y confirmar encuentro (ambas partes)
+- [x] Confirmar intercambio completado (ambas partes)
+- [ ] Sistema de calificación post-intercambio (endpoints listos, falta integrarlo al flujo del frontend)
 
 #### Estados del Intercambio
-- Pendiente
-- Aceptado
-- En progreso
-- Completado
-- Cancelado
+- Pendiente (`pending`)
+- Aceptado (`accepted`)
+- Encuentro acordado (`confirmed`)
+- En progreso (`in_progress`)
+- Completado (`completed`)
+- Rechazado (`rejected`)
+- Cancelado (`cancelled`)
 
 ### 4. Sistema de Reputación Básico
 
@@ -157,6 +160,8 @@ Desarrollar una versión mínima viable de la plataforma de trueque sostenible q
 ## Especificaciones Técnicas del MVP
 
 ### Backend APIs Requeridas
+
+> Lista original del MVP. Las rutas reales usan el prefijo `/api/v1` y difieren en algunos casos (por ejemplo el chat vive en `/api/v1/messages` y las acciones de intercambio son `/accept`, `/reject`, `/meeting`, `/confirm`, `/complete`, `/cancel`). Ver [API_REFERENCIA.md](API_REFERENCIA.md).
 
 #### Autenticación
 ```

@@ -45,6 +45,19 @@ flowchart TD
     O --> P[Redirigir a Login]
 ```
 
+### 1.2. Flujo de Verificación de Email
+
+```mermaid
+flowchart TD
+    A[Usuario autenticado pide verificar su email] --> B[POST /auth/request-email-verification]
+    B --> C[Backend firma un token de 48 h con el email]
+    C --> D[Correo con enlace FRONTEND_URL/auth/verify-email?token=...]
+    D --> E[Frontend envía el token a POST /auth/verify-email]
+    E --> F{¿Token válido y del mismo email?}
+    F -->|No| G[Error 400]
+    F -->|Sí| H[Email marcado como verificado]
+```
+
 ### 2. Flujo de Publicación de Objetos
 
 ```mermaid
@@ -133,29 +146,33 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Solicitud de Intercambio] --> B[Notificación al Propietario]
-    B --> C[Revisar Solicitud]
+    A[Solicitante propone intercambio ofreciendo un ítem propio] --> C[Dueño revisa la solicitud]
     C --> D{¿Aceptar intercambio?}
-    D -->|No| E[Rechazar Solicitud]
-    D -->|Sí| F[Aceptar Solicitud]
-    E --> G[Notificar Rechazo]
-    F --> H[Abrir Chat]
-    H --> I[Coordinar Encuentro]
-    I --> J[Intercambio Físico]
-    J --> K[Confirmar Intercambio]
-    K --> L[Ambos Confirman]
-    L --> M[Calificar Usuario]
-    M --> N[Intercambio Completado]
-    N --> O[Actualizar Reputación]
-    G --> P[Fin del Proceso]
-    O --> P
+    D -->|No| E[Rechazar: estado rejected]
+    D -->|Sí| F[Aceptar: ambos ítems pasan a reserved]
+    F --> H[Chat del intercambio]
+    H --> I[Cualquiera propone fecha y lugar del encuentro]
+    I --> J{¿Ambas partes confirman el encuentro?}
+    J -->|No, se cambia| I
+    J -->|Sí| K[Estado in_progress]
+    K --> L[Intercambio físico]
+    L --> M{¿Ambas partes lo marcan como realizado?}
+    M -->|Sí| N[Estado completed: ítems exchanged, contadores de usuarios +1]
+    N --> O[Se cancelan otras propuestas sobre esos ítems]
+    O --> Q[Calificar al otro usuario]
+    F -.-> X[Cancelar en cualquier etapa activa: libera los ítems]
+    E --> P[Fin del Proceso]
+    Q --> P
+    X --> P
 ```
+
+> Implementado en `backend/app/api/v1/exchanges.py` (v0.4.0). Solo los dos participantes pueden ver el intercambio, actuar sobre él y escribir en su chat. Las notificaciones de cada paso aún no se generan.
 
 ### 5. Flujo de Chat y Comunicación
 
 ```mermaid
 flowchart TD
-    A[Intercambio Aceptado] --> B[Abrir Chat]
+    A[Intercambio Aceptado] --> B[Abrir Chat del intercambio]
     B --> C[Interfaz de Chat]
     C --> D[Escribir Mensaje]
     D --> E[Enviar Mensaje]
@@ -214,33 +231,38 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Borrador
-    Borrador --> Disponible : Publicar
-    Disponible --> EnNegociacion : Solicitud Recibida
-    EnNegociacion --> Disponible : Rechazar/Cancelar
-    EnNegociacion --> Intercambiado : Completar Intercambio
-    Intercambiado --> [*]
-    Disponible --> Pausado : Pausar Publicación
-    Pausado --> Disponible : Reactivar
-    Pausado --> [*] : Eliminar
-    Disponible --> [*] : Eliminar
+    [*] --> available : Publicar
+    available --> reserved : Intercambio aceptado
+    reserved --> available : Intercambio cancelado
+    reserved --> exchanged : Intercambio completado
+    exchanged --> [*]
+    available --> inactive : Pausar o eliminar
+    inactive --> available : Reactivar
 ```
+
+Valores reales de `ItemStatus`: `available`, `reserved`, `exchanged`, `inactive`. Eliminar un ítem lo desactiva (no se borra) y no se permite si tiene intercambios activos.
 
 ## Estados de los Intercambios
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Solicitado
-    Solicitado --> Aceptado : Aceptar
-    Solicitado --> Rechazado : Rechazar
-    Aceptado --> EnProgreso : Iniciar Chat
-    EnProgreso --> Completado : Ambos Confirman
-    EnProgreso --> Cancelado : Cancelar
-    Completado --> Calificado : Calificar
-    Calificado --> [*]
-    Rechazado --> [*]
-    Cancelado --> [*]
+    [*] --> pending
+    pending --> accepted : Dueño acepta
+    pending --> rejected : Dueño rechaza
+    accepted --> confirmed : Se propone el encuentro
+    confirmed --> confirmed : Se cambia fecha o lugar
+    confirmed --> in_progress : Ambas partes confirman
+    in_progress --> completed : Ambas partes marcan realizado
+    pending --> cancelled : Cancelar
+    accepted --> cancelled : Cancelar
+    confirmed --> cancelled : Cancelar
+    in_progress --> cancelled : Cancelar
+    completed --> [*]
+    rejected --> [*]
+    cancelled --> [*]
 ```
+
+El modelo también define `counter_offered` y `disputed`, que todavía no se usan en el flujo. La calificación se hace después de `completed` desde `/ratings`.
 
 ## Flujos de Error y Recuperación
 

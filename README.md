@@ -16,12 +16,13 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 - ✅ **Gestión de usuarios** con autenticación JWT
 - ✅ **Publicación de objetos** con categorización
 - ✅ **Sistema de búsqueda** con filtros geográficos
-- ✅ **Intercambios** con chat integrado
+- ✅ **Intercambios** con flujo completo (propuesta → encuentro → confirmación y cierre por ambas partes) y chat por intercambio
 - ✅ **Sistema de reputación** básico
-- ✅ **Mapa interactivo** para visualización
-- ✅ **Notificaciones** en tiempo real
-- ✅ **Comunidad** con posts y discusiones
+- ✅ **Comunidad** con posts, likes, comentarios y compartir
+- ✅ **Modo oscuro** con `ThemeToggle`
 - ✅ **Configuración de puertos** estable para desarrollo
+- 🟡 **Mapa interactivo**: pendiente de integrar
+- 🟡 **Notificaciones**: existen los endpoints, pero los eventos aún no las generan (no son en tiempo real)
 
 ### Funcionalidades Futuras
 - 🔄 **Recompensas verdes** por frecuencia de intercambio
@@ -35,15 +36,15 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 ### Backend
 - **Framework**: FastAPI (Python)
 - **Base de Datos**: PostgreSQL
-- **ORM**: SQLAlchemy + Alembic
-- **Cache**: Redis
-- **Tareas Asíncronas**: Celery
-- **Autenticación**: JWT + OAuth2
+- **ORM**: SQLAlchemy 2.0 en modo **async** (`AsyncSession` + `asyncpg`) + Alembic
+- **Autenticación**: JWT (access + refresh) con sesiones guardadas en `user_sessions`
+- **Tests**: pytest + pytest-asyncio + httpx sobre SQLite en memoria
+- *Redis y Celery están previstos pero todavía no se usan*
 
 ### Frontend
-- **Framework**: React + Next.js
+- **Framework**: Next.js 15 (App Router) + React 19
 - **HTTP Client**: `fetch` con envoltorio `apiClient` (`frontend/src/lib/api.ts`)
-- **Estilos**: TailwindCSS + componentes propios en `components/ui`
+- **Estilos**: TailwindCSS 4 + componentes propios en `components/ui` (con modo oscuro)
 - **Estado**: Hooks y estado local por página
 - **Mapas**: Leaflet
 
@@ -63,25 +64,29 @@ greenloop/
 │   │   ├── models/         # Modelos SQLAlchemy
 │   │   ├── schemas/        # Esquemas Pydantic
 │   │   ├── services/       # Lógica de negocio
-│   │   └── utils/          # Utilidades
+│   │   └── utils/          # Utilidades (email, etc.)
 │   ├── alembic/            # Migraciones de BD
+│   ├── tests/              # Tests de la API (pytest)
+│   ├── pytest.ini
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── frontend/               # App Next.js
 │   ├── src/
-│   │   ├── components/     # Componentes React
-│   │   ├── pages/          # Páginas Next.js
-│   │   ├── store/          # Redux store
-│   │   ├── services/       # APIs y servicios
+│   │   ├── app/            # Páginas (App Router)
+│   │   ├── components/     # Componentes React (ui/, layout/, ...)
+│   │   ├── hooks/          # Hooks (useAuth, useTheme, ...)
+│   │   ├── lib/            # apiClient, constantes y utilidades
 │   │   └── types/          # Tipos TypeScript
 │   ├── package.json
 │   └── Dockerfile
 ├── docs/                   # Documentación técnica
+│   ├── API_REFERENCIA.md
 │   ├── ARQUITECTURA_TECNICA.md
 │   ├── MVP_TECNICO.md
 │   ├── FLUJO_APLICACION.md
 │   ├── DISEÑO_BASE_DATOS.md
 │   └── ESPECIFICACIONES_TECNICAS.md
+├── CHANGELOG.md
 ├── docker-compose.yml      # Orquestación de servicios
 └── README.md
 ```
@@ -95,8 +100,8 @@ greenloop/
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/tu-usuario/greenloop.git
-cd greenloop
+git clone https://github.com/jc-zombits/GreeLoop.git
+cd GreeLoop
 ```
 
 ### 2. Configurar Variables de Entorno
@@ -109,6 +114,17 @@ cp backend/.env.example backend/.env
 cp frontend/.env.local.example frontend/.env.local
 # Editar frontend/.env.local con tus configuraciones
 ```
+
+> ⚠️ **Nunca subas `.env`, `.env.backup`, bases de datos locales (`*.db`) ni archivos con credenciales.** El `.gitignore` ya los excluye. Genera un `SECRET_KEY` propio para cada entorno, por ejemplo con `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
+
+#### Variables importantes del backend
+| Variable | Para qué sirve |
+|---|---|
+| `DATABASE_URL` | Conexión a Postgres (`postgresql+asyncpg://...`) |
+| `SECRET_KEY` / `JWT_SECRET_KEY` | Firma de los tokens; deben ser largos, aleatorios y privados |
+| `FRONTEND_URL` | Base de los enlaces de los correos (verificación de email y recuperación de contraseña). Por defecto `http://localhost:3009` |
+| `ADMIN_EMAILS` | Lista JSON de emails con acceso de administrador |
+| `UPLOAD_DIR` | Carpeta donde se guardan avatares e imágenes de ítems |
 
 #### Configuración de SMTP (backend)
 Para habilitar el envío de correos (recuperación de contraseña, notificaciones), define estas variables en `backend/.env`:
@@ -180,6 +196,20 @@ docker-compose exec backend python scripts/seed_data.py
 - **Correo**: Enlace generado apunta por defecto a `http://localhost:3009/auth/reset-password`
 - **Seguridad**: Tokens firmados y verificación de email asociada al token
 
+#### Verificación de email
+- `POST /api/v1/auth/request-email-verification` envía un correo con un token firmado (válido 48 h).
+- `POST /api/v1/auth/verify-email` exige ese token y que su email coincida con el de la cuenta.
+
+#### Flujo de intercambio
+1. **Propuesta** (`POST /exchanges/`): quien pide ofrece uno de sus ítems a cambio.
+2. **Aceptar o rechazar**: solo el dueño del ítem pedido. Al aceptar, ambos ítems quedan **reservados**.
+3. **Encuentro** (`/meeting`): cualquiera de los dos propone fecha y lugar; las notas quedan como mensaje en el chat.
+4. **Confirmar** (`/confirm`): cuando **ambas partes** confirman, el intercambio pasa a *en progreso*.
+5. **Completar** (`/complete`): cuando **ambas partes** lo marcan, los ítems quedan *intercambiados*, se suma el intercambio a cada usuario y se cancelan las demás propuestas sobre esos ítems.
+6. **Cancelar** en cualquier etapa activa libera los ítems reservados.
+
+Solo los dos participantes pueden ver el intercambio y escribir en su chat. Detalle de todos los endpoints en [docs/API_REFERENCIA.md](docs/API_REFERENCIA.md).
+
 ## 🧪 Desarrollo Local
 
 ### Backend (FastAPI)
@@ -235,16 +265,26 @@ docker-compose exec backend alembic downgrade -1
 ## 🧪 Testing
 
 ### Backend
+Los tests usan SQLite en memoria, así que no necesitan Postgres ni tocan tu base de datos.
+
 ```bash
-# Ejecutar tests
-docker-compose exec backend pytest
+cd backend
+pip install -r requirements.txt aiosqlite pytest pytest-asyncio httpx
 
-# Con coverage
-docker-compose exec backend pytest --cov=app
+# Todos los tests
+python -m pytest -q
 
-# Tests específicos
-docker-compose exec backend pytest tests/test_auth.py
+# Un archivo concreto
+python -m pytest tests/test_exchanges.py -q
 ```
+
+| Archivo | Qué cubre |
+|---|---|
+| `tests/test_auth_users.py` | Registro, login, refresh, logout, verificación de email, contraseñas, perfil, privacidad del perfil público |
+| `tests/test_items.py` | CRUD de ítems, imágenes, visibilidad y estados |
+| `tests/test_exchanges.py` | Flujo completo de intercambio, rechazo, cancelación y permisos |
+| `tests/test_messages.py` | Conversaciones, chat de intercambio y permisos |
+| `tests/test_categories.py` | CRUD de categorías (admin), importación y exportación |
 
 ### Frontend
 ```bash
@@ -257,6 +297,8 @@ docker-compose exec frontend npm run test:watch
 
 ## 📚 Documentación
 
+- **[Referencia de la API](docs/API_REFERENCIA.md)**: Endpoints reales, permisos y reglas
+- **[Changelog](CHANGELOG.md)**: Historial de cambios
 - **[Arquitectura Técnica](docs/ARQUITECTURA_TECNICA.md)**: Diseño del sistema y patrones
 - **[MVP Técnico](docs/MVP_TECNICO.md)**: Funcionalidades del producto mínimo viable
 - **[Flujo de Aplicación](docs/FLUJO_APLICACION.md)**: User journeys y procesos
@@ -312,8 +354,13 @@ Al crear un tag `vX.Y.Z` y pushearlo, el workflow `Changelog & Release` publicar
 - [x] Interfaz para empresas y usuarios
 - [x] Sistema de intercambios y chat
 - [x] Sistema de contribuciones
+- [x] Backend 100 % async y alineado con los modelos
+- [x] Tests automáticos del backend
 - [ ] Integración de mapas
-- [ ] Testing y deploy
+- [ ] Unificar manejo de sesión en el frontend (`apiClient` en todas las páginas)
+- [ ] Notificaciones generadas por los eventos (intercambios, mensajes)
+- [ ] Rate limiting y CORS de producción
+- [ ] CI (tests en cada push) y deploy
 
 ### Fase 2: Mejoras (8 semanas)
 - [x] Sistema de recompensas
