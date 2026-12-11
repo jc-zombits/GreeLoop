@@ -73,7 +73,8 @@ class MeetingInfoUpdate(BaseModel):
     
     @validator('meeting_date')
     def validate_meeting_date(cls, v):
-        if v <= datetime.now():
+        now = datetime.now(v.tzinfo) if v.tzinfo else datetime.now()
+        if v <= now:
             raise ValueError('La fecha del encuentro debe ser en el futuro')
         return v
     
@@ -111,13 +112,20 @@ class ExchangeCompletion(BaseModel):
 
 # Esquema para cancelar intercambio
 class ExchangeCancellation(BaseModel):
-    reason: str = Field(..., min_length=10, max_length=500)
-    
-    @validator('reason')
-    def validate_reason(cls, v):
-        return v.strip()
+    """Motivo opcional. Acepta `reason` o `message` (el frontend envía `message`)."""
+    reason: Optional[str] = Field(None, max_length=500)
+    message: Optional[str] = Field(None, max_length=500)
 
-# Esquema para información de ítem en intercambio
+    @property
+    def text(self) -> Optional[str]:
+        value = (self.reason or self.message or "").strip()
+        return value or None
+
+
+class ExchangeRejection(ExchangeCancellation):
+    pass
+
+
 class ExchangeItemInfo(BaseModel):
     id: UUID
     title: str

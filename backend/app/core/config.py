@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # CORS
     ALLOWED_HOSTS: str = "localhost,127.0.0.1"
     
+    # URL pública del frontend (enlaces en correos)
+    FRONTEND_URL: str = "http://localhost:3009"
+
     # Email
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: Optional[int] = None

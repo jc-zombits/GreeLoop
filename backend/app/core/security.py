@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import uuid
 from typing import Optional, Union
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -38,7 +39,7 @@ def create_access_token(
             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
         )
     
-    to_encode.update({"exp": expire, "type": "access"})
+    to_encode.update({"exp": expire, "type": "access", "jti": uuid.uuid4().hex})
     encoded_jwt = jwt.encode(
         to_encode, 
         settings.SECRET_KEY, 
@@ -60,7 +61,7 @@ def create_refresh_token(
             days=settings.REFRESH_TOKEN_EXPIRE_DAYS
         )
     
-    to_encode.update({"exp": expire, "type": "refresh"})
+    to_encode.update({"exp": expire, "type": "refresh", "jti": uuid.uuid4().hex})
     encoded_jwt = jwt.encode(
         to_encode, 
         settings.SECRET_KEY, 
@@ -78,6 +79,11 @@ def create_password_reset_token(email: str, expires_minutes: int = 60) -> str:
         algorithm=settings.JWT_ALGORITHM
     )
     return encoded_jwt
+
+def create_email_verification_token(email: str, expires_hours: int = 48) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(hours=expires_hours)
+    to_encode = {"email": email, "exp": expire, "type": "email_verification"}
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 def verify_token(
     token: str, 

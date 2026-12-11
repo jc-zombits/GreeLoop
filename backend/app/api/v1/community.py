@@ -11,6 +11,7 @@ from app.models import (
     User,
     Company,
     Item,
+    ItemStatus,
     Exchange,
     CommunityPost,
     CommunityPostLike,
@@ -57,7 +58,7 @@ async def get_community_stats(
     
     # Contar ítems totales activos
     result = await db.execute(
-        select(func.count(Item.id)).where(Item.is_available_for_exchange == True)
+        select(func.count(Item.id)).where(Item.is_active == True, Item.status == ItemStatus.AVAILABLE)
     )
     total_items = result.scalar()
     

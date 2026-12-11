@@ -401,8 +401,8 @@ class ItemStatusUpdate(BaseModel):
     @validator('reason')
     def validate_reason(cls, v, values):
         status = values.get('status')
-        if status in [ItemStatus.PAUSED, ItemStatus.REMOVED] and not v:
-            raise ValueError('Se requiere una razón para pausar o remover un ítem')
+        if status == ItemStatus.INACTIVE and not v:
+            raise ValueError('Se requiere una razón para desactivar un ítem')
         return v
 
 # Esquema para duplicar ítem

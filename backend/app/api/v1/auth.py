@@ -4,7 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Optional
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 import traceback
+from uuid import UUID
 import logging
 
 from app.core.database import get_db
@@ -14,7 +16,8 @@ from app.core.security import (
     create_refresh_token,
     verify_token,
     get_password_hash,
-    create_password_reset_token
+    create_password_reset_token,
+    create_email_verification_token,
 )
 from app.utils.email import send_email
 from app.core.dependencies import get_current_user, get_optional_current_user
@@ -260,8 +263,8 @@ async def refresh_token(
     
     try:
         # Verificar refresh token
-        payload = verify_token(refresh_data.refresh_token)
-        user_id = payload.get("sub")
+        payload = verify_token(refresh_data.refresh_token, "refresh")
+        user_id = payload.get("sub") if payload else None
         
         if not user_id:
             raise HTTPException(
@@ -270,7 +273,7 @@ async def refresh_token(
             )
         
         # Buscar sesión activa
-        session = UserSession.find_by_refresh_token(db, refresh_data.refresh_token)
+        session = await UserSession.find_by_refresh_token(db, refresh_data.refresh_token)
         if not session or not session.is_valid:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -278,7 +281,7 @@ async def refresh_token(
             )
         
         # Buscar usuario
-        user = db.query(User).filter(User.id == user_id).first()
+        user = (await db.execute(select(User).where(User.id == UUID(user_id)))).scalar_one_or_none()
         if not user or not user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -292,8 +295,8 @@ async def refresh_token(
         # Actualizar sesión
         session.access_token = new_access_token
         session.refresh_token = new_refresh_token
-        session.update_last_activity()
-        db.commit()
+        session.update_activity()
+        await db.commit()
         
         user_dict = {
             "id": str(user.id),
@@ -312,7 +315,9 @@ async def refresh_token(
             user=user_dict
         )
         
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido"
@@ -329,14 +334,15 @@ async def logout(
     
     if logout_data.logout_all_devices:
         # Revocar todas las sesiones del usuario
-        UserSession.revoke_all_user_sessions(db, current_user.id)
+        await UserSession.revoke_all_user_sessions(db, current_user.id)
+        await db.commit()
     else:
         # Revocar solo la sesión actual
         if logout_data.refresh_token:
-            session = UserSession.find_by_refresh_token(db, logout_data.refresh_token)
-            if session:
+            session = await UserSession.find_by_refresh_token(db, logout_data.refresh_token)
+            if session and session.user_id == current_user.id:
                 session.revoke()
-                db.commit()
+                await db.commit()
     
     return {"message": "Sesión cerrada exitosamente"}
 
@@ -427,7 +433,9 @@ async def check_username_availability(
 ):
     """Verificar disponibilidad de nombre de usuario"""
     
-    existing_user = db.query(User).filter(User.username == username_check.username).first()
+    existing_user = (await db.execute(
+        select(User).where(User.username == username_check.username)
+    )).scalar_one_or_none()
     
     if existing_user:
         return AvailabilityResponse(
@@ -448,7 +456,9 @@ async def check_email_availability(
 ):
     """Verificar disponibilidad de email"""
     
-    existing_user = db.query(User).filter(User.email == email_check.email).first()
+    existing_user = (await db.execute(
+        select(User).where(User.email == email_check.email)
+    )).scalar_one_or_none()
     
     if existing_user:
         return AvailabilityResponse(
@@ -469,7 +479,7 @@ async def get_active_sessions(
 ):
     """Obtener sesiones activas del usuario"""
     
-    sessions = UserSession.get_user_active_sessions(db, current_user.id)
+    sessions = await UserSession.get_user_active_sessions(db, current_user.id)
     
     session_info_list = [session.to_dict() for session in sessions]
     
@@ -488,10 +498,12 @@ async def revoke_session(
 ):
     """Revocar una sesión específica"""
     
-    session = db.query(UserSession).filter(
-        UserSession.id == revoke_data.session_id,
-        UserSession.user_id == current_user.id
-    ).first()
+    session = (await db.execute(
+        select(UserSession).where(
+            UserSession.id == revoke_data.session_id,
+            UserSession.user_id == current_user.id
+        )
+    )).scalar_one_or_none()
     
     if not session:
         raise HTTPException(
@@ -500,7 +512,7 @@ async def revoke_session(
         )
     
     session.revoke()
-    db.commit()
+    await db.commit()
     
     return {"message": "Sesión revocada exitosamente"}
 
@@ -525,9 +537,9 @@ async def change_password(
     current_user.updated_at = datetime.utcnow()
     
     # Revocar todas las sesiones excepto la actual
-    UserSession.revoke_all_user_sessions(db, current_user.id)
+    await UserSession.revoke_all_user_sessions(db, current_user.id)
     
-    db.commit()
+    await db.commit()
     
     return {"message": "Contraseña cambiada exitosamente"}
 
@@ -548,8 +560,15 @@ async def request_email_verification(
             detail="El email ya está verificado"
         )
     
-    # TODO: Implementar envío de email de verificación
-    # Por ahora, solo retornamos un mensaje
+    token = create_email_verification_token(current_user.email)
+    query = urlencode({"token": token, "email": current_user.email})
+    verify_url = f"{settings.FRONTEND_URL}/auth/verify-email?{query}"
+    send_email(
+        current_user.email,
+        "Verifica tu email en GreenLoop",
+        f"<p>Confirma tu email haciendo clic aquí:</p><p><a href='{verify_url}'>Verificar email</a></p>",
+        f"Confirma tu email abriendo este enlace: {verify_url}",
+    )
     
     return {"message": "Email de verificación enviado"}
 
@@ -561,10 +580,13 @@ async def verify_email(
 ):
     """Verificar email con token"""
     
-    # TODO: Implementar verificación real con token
-    # Por ahora, verificamos directamente por email
-    
-    user = db.query(User).filter(User.email == verification_data.email).first()
+    payload = verify_token(verification_data.token, token_type="email_verification")
+    if not payload or payload.get("email") != verification_data.email:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Token inválido o expirado")
+
+    user = (await db.execute(
+        select(User).where(User.email == verification_data.email)
+    )).scalar_one_or_none()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -573,7 +595,7 @@ async def verify_email(
     
     user.email_verified = True
     user.updated_at = datetime.utcnow()
-    db.commit()
+    await db.commit()
     
     return {"message": "Email verificado exitosamente"}
 
@@ -585,9 +607,12 @@ async def request_password_reset(
 ):
     """Solicitar restablecimiento de contraseña"""
     
-    user = db.query(User).filter(User.email == reset_data.email).first()
+    user = (await db.execute(
+        select(User).where(User.email == reset_data.email)
+    )).scalar_one_or_none()
     token = create_password_reset_token(reset_data.email)
-    reset_url = f"http://localhost:3009/auth/reset-password?token={token}&email={reset_data.email}"
+    query = urlencode({"token": token, "email": reset_data.email})
+    reset_url = f"{settings.FRONTEND_URL}/auth/reset-password?{query}"
     subject = "Recupera tu contraseña en GreenLoop"
     html_body = f"<p>Para restablecer tu contraseña, haz clic en el siguiente enlace:</p><p><a href='{reset_url}'>Restablecer contraseña</a></p><p>Si no solicitaste este cambio, ignora este mensaje.</p>"
     text_body = f"Para restablecer tu contraseña, abre este enlace: {reset_url}"
@@ -609,11 +634,13 @@ async def reset_password(
     payload = verify_token(reset_data.token, token_type="password_reset")
     if not payload or payload.get("email") != reset_data.email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Token inválido")
-    user = db.query(User).filter(User.email == reset_data.email).first()
+    user = (await db.execute(
+        select(User).where(User.email == reset_data.email)
+    )).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     user.hashed_password = get_password_hash(reset_data.new_password)
     user.updated_at = datetime.utcnow()
-    UserSession.revoke_all_user_sessions(db, user.id)
-    db.commit()
+    await UserSession.revoke_all_user_sessions(db, user.id)
+    await db.commit()
     return {"message": "Contraseña restablecida exitosamente"}

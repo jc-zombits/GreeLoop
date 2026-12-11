@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, Text
+from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, Text, select, update
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -149,70 +149,63 @@ class UserSession(Base):
         )
     
     @classmethod
-    def find_by_access_token(cls, db_session, access_token: str):
+    async def find_by_access_token(cls, db_session, access_token: str):
         """Buscar sesión por access token"""
-        return db_session.query(cls).filter(
-            cls.access_token == access_token,
-            cls.is_active == True,
-            cls.is_revoked == False
-        ).first()
-    
+        result = await db_session.execute(
+            select(cls).where(
+                cls.access_token == access_token,
+                cls.is_active == True,
+                cls.is_revoked == False,
+            )
+        )
+        return result.scalars().first()
+
     @classmethod
-    def find_by_refresh_token(cls, db_session, refresh_token: str):
+    async def find_by_refresh_token(cls, db_session, refresh_token: str):
         """Buscar sesión por refresh token"""
-        return db_session.query(cls).filter(
-            cls.refresh_token == refresh_token,
-            cls.is_active == True,
-            cls.is_revoked == False
-        ).first()
-    
-    @classmethod
-    def revoke_all_user_sessions(cls, db_session, user_id: UUID, except_session_id: UUID = None):
-        """Revocar todas las sesiones de un usuario (excepto una específica)"""
-        query = db_session.query(cls).filter(
-            cls.user_id == user_id,
-            cls.is_active == True
+        result = await db_session.execute(
+            select(cls).where(
+                cls.refresh_token == refresh_token,
+                cls.is_active == True,
+                cls.is_revoked == False,
+            )
         )
-        
+        return result.scalars().first()
+
+    @classmethod
+    async def revoke_all_user_sessions(cls, db_session, user_id: UUID, except_session_id: UUID = None):
+        """Revocar todas las sesiones de un usuario (excepto una específica).
+        No hace commit: lo decide quien llama."""
+        stmt = update(cls).where(cls.user_id == user_id, cls.is_active == True)
         if except_session_id:
-            query = query.filter(cls.id != except_session_id)
-        
-        query.update({
-            "is_active": False,
-            "is_revoked": True,
-            "revoked_at": func.now()
-        })
-        
-        db_session.commit()
-    
-    @classmethod
-    def cleanup_expired_sessions(cls, db_session):
-        """Limpiar sesiones expiradas"""
-        expired_sessions = db_session.query(cls).filter(
-            cls.expires_at < datetime.now(timezone.utc),
-            cls.is_active == True
+            stmt = stmt.where(cls.id != except_session_id)
+        await db_session.execute(
+            stmt.values(is_active=False, is_revoked=True, revoked_at=func.now())
+            .execution_options(synchronize_session=False)
         )
-        
-        count = expired_sessions.count()
-        
-        expired_sessions.update({
-            "is_active": False,
-            "is_revoked": True,
-            "revoked_at": func.now()
-        })
-        
-        db_session.commit()
-        return count
-    
+
     @classmethod
-    def get_user_active_sessions(cls, db_session, user_id: UUID):
+    async def cleanup_expired_sessions(cls, db_session) -> int:
+        """Limpiar sesiones expiradas"""
+        result = await db_session.execute(
+            update(cls)
+            .where(cls.expires_at < datetime.now(timezone.utc), cls.is_active == True)
+            .values(is_active=False, is_revoked=True, revoked_at=func.now())
+            .execution_options(synchronize_session=False)
+        )
+        await db_session.commit()
+        return result.rowcount or 0
+
+    @classmethod
+    async def get_user_active_sessions(cls, db_session, user_id: UUID):
         """Obtener todas las sesiones activas de un usuario"""
-        return db_session.query(cls).filter(
-            cls.user_id == user_id,
-            cls.is_active == True,
-            cls.is_revoked == False
-        ).order_by(cls.last_activity.desc()).all()
-    
+        result = await db_session.execute(
+            select(cls)
+            .where(cls.user_id == user_id, cls.is_active == True, cls.is_revoked == False)
+            .order_by(cls.last_activity.desc())
+        )
+        return result.scalars().all()
+
     def to_dict(self, include_tokens: bool = False) -> dict:
         """Convertir la sesión a diccionario para API"""
         result = {

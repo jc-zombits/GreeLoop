@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
-from sqlalchemy.orm import Session
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
@@ -41,9 +40,11 @@ from app.schemas.user import (
     RewardRedemptionListResponse
 )
 from app.schemas.item import ItemListItem
+from app.api.v1.items import item_list_item
 from app.schemas.exchange import ExchangeListItem
 
 router = APIRouter()
+
 
 
 @router.get("/profile", response_model=UserDetailResponse)
@@ -58,35 +59,9 @@ async def get_user_profile(
 async def update_user_profile(
     user_update: UserUpdate,
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Actualizar perfil del usuario"""
-    
-    # Verificar si el nuevo username ya existe (si se está cambiando)
-    if user_update.username and user_update.username != current_user.username:
-        existing_user = db.query(User).filter(
-            User.username == user_update.username,
-            User.id != current_user.id
-        ).first()
-        if existing_user:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="El nombre de usuario ya está en uso"
-            )
-    
-    # Verificar si el nuevo email ya existe (si se está cambiando)
-    if user_update.email and user_update.email != current_user.email:
-        existing_email = db.query(User).filter(
-            User.email == user_update.email,
-            User.id != current_user.id
-        ).first()
-        if existing_email:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="El email ya está registrado"
-            )
-        # Si cambia el email, marcar como no verificado
-        current_user.email_verified = False
     
     # Actualizar campos
     update_data = user_update.dict(exclude_unset=True)
@@ -94,8 +69,8 @@ async def update_user_profile(
         setattr(current_user, field, value)
     
     current_user.updated_at = datetime.utcnow()
-    db.commit()
-    db.refresh(current_user)
+    await db.commit()
+    await db.refresh(current_user)
     
     return current_user
 
@@ -104,7 +79,7 @@ async def update_user_profile(
 async def upload_avatar(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Subir avatar del usuario"""
     
@@ -127,7 +102,13 @@ async def upload_avatar(
     os.makedirs(avatar_dir, exist_ok=True)
     
     # Generar nombre único para el archivo
-    file_extension = os.path.splitext(file.filename)[1]
+    file_extension = os.path.splitext(file.filename or "")[1].lower()
+    allowed_exts = {f".{e.strip().lower()}" for e in settings.ALLOWED_IMAGE_EXTENSIONS.split(",")}
+    if file_extension not in allowed_exts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Extensión no permitida. Usa: {', '.join(sorted(allowed_exts))}"
+        )
     filename = f"{current_user.id}_{datetime.utcnow().timestamp()}{file_extension}"
     file_path = os.path.join(avatar_dir, filename)
     
@@ -146,7 +127,7 @@ async def upload_avatar(
     current_user.avatar_url = avatar_url
     current_user.updated_at = datetime.utcnow()
     
-    db.commit()
+    await db.commit()
     
     return {
         "message": "Avatar actualizado exitosamente",
@@ -157,14 +138,14 @@ async def upload_avatar(
 @router.delete("/profile/avatar")
 async def delete_avatar(
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Eliminar avatar del usuario"""
     
     if current_user.avatar_url:
         # Intentar eliminar el archivo físico
         try:
-            file_path = os.path.join(settings.UPLOAD_DIR, current_user.avatar_url.lstrip('/uploads/'))
+            file_path = os.path.join(settings.UPLOAD_DIR, current_user.avatar_url.removeprefix('/uploads/'))
             if os.path.exists(file_path):
                 os.remove(file_path)
         except Exception:
@@ -173,7 +154,7 @@ async def delete_avatar(
         # Limpiar URL en la base de datos
         current_user.avatar_url = None
         current_user.updated_at = datetime.utcnow()
-        db.commit()
+        await db.commit()
     
     return {"message": "Avatar eliminado exitosamente"}
 
@@ -289,15 +270,21 @@ async def get_user_rewards(
 @router.put("/profile/rewards/recompute", response_model=UserResponse)
 async def recompute_and_persist_user_rewards(
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
-    total_items = db.query(func.count()).select_from(Item).filter(Item.owner_id == current_user.id).scalar() or 0
-    completed_exchanges = db.query(func.count()).select_from(Exchange).filter(
-        ((Exchange.requester_id == current_user.id) |
-         (Exchange.owner_id == current_user.id)) &
-        (Exchange.status == ExchangeStatus.COMPLETED)
-    ).scalar() or 0
-    avg_rating = db.query(func.avg(Rating.overall_rating)).filter(Rating.rated_id == current_user.id).scalar() or 0
+    total_items = (await db.execute(
+        select(func.count()).select_from(Item).where(Item.owner_id == current_user.id)
+    )).scalar() or 0
+    completed_exchanges = (await db.execute(
+        select(func.count()).select_from(Exchange).where(
+            ((Exchange.requester_id == current_user.id) |
+             (Exchange.owner_id == current_user.id)) &
+            (Exchange.status == ExchangeStatus.COMPLETED)
+        )
+    )).scalar() or 0
+    avg_rating = (await db.execute(
+        select(func.avg(Rating.overall_rating)).where(Rating.rated_id == current_user.id)
+    )).scalar() or 0
     points = int(completed_exchanges * 50 + total_items * 10 + float(avg_rating or 0) * 20)
     tier = 'Bronce'
     if points >= 100 and points < 300:
@@ -323,8 +310,8 @@ async def recompute_and_persist_user_rewards(
         meta=None
     )
     db.add(event)
-    db.commit()
-    db.refresh(current_user)
+    await db.commit()
+    await db.refresh(current_user)
     return current_user
 
 
@@ -534,71 +521,19 @@ async def get_rewards_redemptions_list(
     )
 
 
-@router.get("/{user_id}", response_model=UserPublicProfile)
-async def get_user_public_profile(
-    user_id: str,
-    db: Session = Depends(get_db)
-):
-    """Obtener perfil público de un usuario"""
-    
-    user = db.query(User).filter(
-        User.id == user_id,
-        User.is_active == True
-    ).first()
-    
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Usuario no encontrado"
-        )
-    
-    return user
-
-
-@router.get("/{user_id}/items", response_model=List[ItemListItem])
-async def get_user_items(
-    user_id: str,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db)
-):
-    """Obtener ítems públicos de un usuario"""
-    
-    user = db.query(User).filter(
-        User.id == user_id,
-        User.is_active == True
-    ).first()
-    
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Usuario no encontrado"
-        )
-    
-    # Obtener ítems disponibles del usuario
-    offset = (page - 1) * page_size
-    items = db.query(Item).filter(
-        Item.owner_id == user_id,
-        Item.is_active == True,
-        Item.status == ItemStatus.AVAILABLE
-    ).offset(offset).limit(page_size).all()
-    
-    return items
-
-
 @router.get("/search", response_model=UserSearchResponse)
 async def search_users(
     search_params: UserSearchParams = Depends(),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Buscar usuarios"""
     
-    query = db.query(User).filter(User.is_active == True)
+    query = select(User).where(User.is_active == True)
     
     # Filtrar por consulta de texto
     if search_params.query:
         search_term = f"%{search_params.query}%"
-        query = query.filter(
+        query = query.where(
             (User.username.ilike(search_term)) |
             (User.first_name.ilike(search_term)) |
             (User.last_name.ilike(search_term))
@@ -606,66 +541,42 @@ async def search_users(
     
     # Filtrar por ubicación
     if search_params.city:
-        query = query.filter(User.city.ilike(f"%{search_params.city}%"))
-    
+        query = query.where(User.city.ilike(f"%{search_params.city}%"))
     if search_params.state:
-        query = query.filter(User.state.ilike(f"%{search_params.state}%"))
-    
+        query = query.where(User.state.ilike(f"%{search_params.state}%"))
     if search_params.country:
-        query = query.filter(User.country.ilike(f"%{search_params.country}%"))
+        query = query.where(User.country.ilike(f"%{search_params.country}%"))
     
-    # Filtrar por verificación
-    if search_params.verified_only:
-        query = query.filter(User.email_verified == True)
-    
-    # Filtrar por calificación mínima
-    if search_params.min_rating:
-        # Subconsulta para obtener usuarios con calificación mínima
-        rated_users = db.query(Rating.rated_id).group_by(Rating.rated_id).having(
-                db.func.avg(Rating.overall_rating) >= search_params.min_rating
-            ).subquery()
-        query = query.filter(User.id.in_(rated_users))
+    # Filtrar por reputación y número de intercambios
+    if search_params.min_reputation is not None:
+        query = query.where(User.reputation_score >= search_params.min_reputation)
+    if search_params.min_exchanges is not None:
+        query = query.where(User.total_exchanges >= search_params.min_exchanges)
     
     # Contar total
-    total = query.count()
+    total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar() or 0
     
     # Ordenamiento
-    if search_params.sort_by == "username":
-        if search_params.sort_order == "desc":
-            query = query.order_by(User.username.desc())
-        else:
-            query = query.order_by(User.username.asc())
-    elif search_params.sort_by == "created_at":
-        if search_params.sort_order == "desc":
-            query = query.order_by(User.created_at.desc())
-        else:
-            query = query.order_by(User.created_at.asc())
-    elif search_params.sort_by == "rating":
-        # Ordenar por calificación promedio
-        if search_params.sort_order == "desc":
-            query = query.outerjoin(Rating, User.id == Rating.rated_id).group_by(User.id).order_by(
-                db.func.coalesce(db.func.avg(Rating.overall_rating), 0).desc()
-            )
-        else:
-            query = query.outerjoin(Rating, User.id == Rating.rated_id).group_by(User.id).order_by(
-                db.func.coalesce(db.func.avg(Rating.overall_rating), 0).asc()
-            )
+    sort_columns = {
+        "reputation": User.reputation_score,
+        "exchanges": User.total_exchanges,
+        "created_at": User.created_at,
+        "username": User.username,
+    }
+    column = sort_columns.get(search_params.sort_by or "reputation", User.reputation_score)
+    query = query.order_by(column.desc() if search_params.sort_order == "desc" else column.asc())
     
     # Paginación
-    offset = (search_params.page - 1) * search_params.page_size
-    users = query.offset(offset).limit(search_params.page_size).all()
-    
-    # Calcular páginas
-    total_pages = (total + search_params.page_size - 1) // search_params.page_size
+    users = (await db.execute(
+        query.offset(search_params.skip).limit(search_params.limit)
+    )).scalars().all()
     
     return UserSearchResponse(
         users=users,
         total=total,
-        page=search_params.page,
-        page_size=search_params.page_size,
-        total_pages=total_pages,
-        has_next=search_params.page < total_pages,
-        has_prev=search_params.page > 1
+        skip=search_params.skip,
+        limit=search_params.limit,
+        has_more=search_params.skip + len(users) < total
     )
 
 
@@ -702,29 +613,7 @@ async def get_my_items(
     result = await db.execute(stmt)
     items = result.scalars().all()
     
-    item_list = []
-    for item in items:
-        item_list.append(ItemListItem(
-            id=item.id,
-            title=item.title,
-            condition=item.condition,
-            estimated_value=item.estimated_value,
-            city=item.owner.city if getattr(item, 'owner', None) else None,
-            state=item.owner.state if getattr(item, 'owner', None) else None,
-            status=item.status,
-            view_count=getattr(item, 'views_count', 0),
-            interest_count=getattr(item, 'exchange_requests_count', 0),
-            created_at=item.created_at,
-            primary_image_url=item.main_image_url,
-            owner_username=item.owner.username if getattr(item, 'owner', None) else "Usuario",
-            owner_rating=item.owner.reputation_score if getattr(item, 'owner', None) else 0.0,
-            category_name=item.category.name if getattr(item, 'category', None) else "General",
-            category_icon=item.category.icon if getattr(item, 'category', None) else None,
-            category_color=item.category.color if getattr(item, 'category', None) else None,
-            distance_km=None,
-            condition_display=item.condition_display,
-            status_display=item.status_display
-        ))
+    item_list = [item_list_item(item) for item in items]
     
     return item_list
 
@@ -740,7 +629,10 @@ async def get_my_exchanges(
 ):
     """Obtener intercambios del usuario actual"""
     
-    stmt = select(Exchange)
+    stmt = select(Exchange).options(
+        selectinload(Exchange.requested_item),
+        selectinload(Exchange.offered_item),
+    )
     
     # Filtrar por rol del usuario
     if role == "requester":
@@ -803,7 +695,7 @@ async def update_privacy_settings(
     show_location: Optional[bool] = None,
     allow_messages: Optional[bool] = None,
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Actualizar configuraciones de privacidad"""
     
@@ -817,7 +709,7 @@ async def update_privacy_settings(
         current_user.allow_messages = allow_messages
     
     current_user.updated_at = datetime.utcnow()
-    db.commit()
+    await db.commit()
     
     return {"message": "Configuraciones de privacidad actualizadas"}
 
@@ -831,7 +723,7 @@ async def update_notification_settings(
     push_messages: Optional[bool] = None,
     push_ratings: Optional[bool] = None,
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Actualizar configuraciones de notificaciones"""
     
@@ -849,7 +741,7 @@ async def update_notification_settings(
         current_user.push_ratings = push_ratings
     
     current_user.updated_at = datetime.utcnow()
-    db.commit()
+    await db.commit()
     
     return {"message": "Configuraciones de notificaciones actualizadas"}
 
@@ -857,7 +749,7 @@ async def update_notification_settings(
 @router.delete("/me/account")
 async def delete_account(
     current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Eliminar cuenta del usuario (desactivar)"""
     
@@ -867,8 +759,90 @@ async def delete_account(
     
     # Revocar todas las sesiones
     from app.models.user_session import UserSession
-    UserSession.revoke_all_user_sessions(db, current_user.id)
+    await UserSession.revoke_all_user_sessions(db, current_user.id)
     
-    db.commit()
+    await db.commit()
     
     return {"message": "Cuenta desactivada exitosamente"}
+
+
+# Rutas con parámetro: van al final para no capturar /search ni /me/*
+@router.get("/{user_id}", response_model=UserPublicProfile)
+async def get_user_public_profile(
+    user_id: UUID,
+    db: AsyncSession = Depends(get_db)
+):
+    """Obtener perfil público de un usuario"""
+    
+    user = (await db.execute(select(User).where(
+        User.id == user_id,
+        User.is_active == True
+    ))).scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado"
+        )
+    
+    months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+              "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+    created = user.created_at
+    member_since = f"{months[created.month - 1]} {created.year}" if created else ""
+    
+    return UserPublicProfile(
+        id=user.id,
+        username=user.username,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        full_name=user.full_name,
+        bio=user.bio,
+        avatar_url=user.avatar_url,
+        # Respetar la configuración de privacidad del usuario
+        city=user.city if user.show_location else None,
+        state=user.state if user.show_location else None,
+        country=user.country if user.show_location else None,
+        phone=user.phone if user.show_phone else None,
+        email=user.email if user.show_email else None,
+        reputation_score=user.reputation_score or 0.0,
+        total_exchanges=user.total_exchanges or 0,
+        successful_exchanges=user.successful_exchanges or 0,
+        success_rate=user.success_rate,
+        member_since=member_since,
+    )
+
+
+@router.get("/{user_id}/items", response_model=List[ItemListItem])
+async def get_user_items(
+    user_id: UUID,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db)
+):
+    """Obtener ítems públicos de un usuario"""
+    
+    user = (await db.execute(select(User).where(
+        User.id == user_id,
+        User.is_active == True
+    ))).scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado"
+        )
+    
+    # Obtener ítems disponibles del usuario
+    offset = (page - 1) * page_size
+    result = await db.execute(
+        select(Item)
+        .where(
+            Item.owner_id == user_id,
+            Item.is_active == True,
+            Item.status == ItemStatus.AVAILABLE
+        )
+        .options(selectinload(Item.owner), selectinload(Item.category), selectinload(Item.images))
+        .order_by(Item.created_at.desc())
+        .offset(offset).limit(page_size)
+    )
+    return [item_list_item(item) for item in result.scalars().all()]
