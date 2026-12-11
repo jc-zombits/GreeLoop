@@ -11,3 +11,10 @@ node_modules/
 
 # OS
 .DS_Store
+# Secretos y datos locales (no versionar)
+.env.*
+!.env.example
+*.db
+*.sqlite3
+backend/uploads/
+iniciar servicios de greenloop.txt
