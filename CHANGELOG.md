@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.2 (2026-12-17)
+
+### Seguridad
+- `next` y `eslint-config-next` pasan de 15.4.6 a 15.5.31. Corrige avisos críticos, entre ellos ejecución remota de código en el protocolo flight de React (GHSA-9qr9-h5gf-34mp) y SSRF en las redirecciones del middleware.
+- Actualizadas las dependencias indirectas con avisos: `sharp` 0.35.6, `nanoid` 3.3.20, `source-map-js` 1.3.0 y `semver` 7.8.6.
+- `overrides` en `package.json` para que Next use `postcss` 8.5.23 o posterior: Next 15.5.31 fija 8.4.31, que tiene avisos de gravedad alta. Se puede quitar al pasar a una versión de Next que ya lo incluya.
+- `npm audit --omit=dev` queda sin vulnerabilidades. Siguen pendientes avisos en herramientas de desarrollo (entre ellas `vitest`).
+
+### Notas de actualización
+- Parar el servidor del frontend, ejecutar `npm install` en `frontend/` y volver a arrancarlo.
+
 ## v0.5.1 (2026-12-17)
 
 ### Pruebas e integración continua
