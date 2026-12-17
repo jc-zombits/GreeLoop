@@ -39,7 +39,7 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 - **ORM**: SQLAlchemy 2.0 en modo **async** (`AsyncSession` + `asyncpg`) + Alembic
 - **Autenticación**: JWT (access + refresh) con sesiones guardadas en `user_sessions`
 - **Tests**: pytest + httpx (SQLite en memoria o PostgreSQL) y Vitest en el frontend
-- **CI**: GitHub Actions en cada push a `main` y en cada pull request
+- **CI**: GitHub Actions, por ahora solo con ejecución manual
 - *Redis y Celery están previstos pero todavía no se usan*
 
 ### Frontend

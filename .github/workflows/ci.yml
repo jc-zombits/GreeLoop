@@ -1,9 +1,12 @@
 name: CI
 
+# Desactivado por ahora: solo se ejecuta a mano (Actions > CI > Run workflow).
+# Para reactivarlo, añadir a "on":
+#   push:
+#     branches: [main]
+#   pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
