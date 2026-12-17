@@ -17,15 +17,18 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 - ✅ **Publicación de objetos** con categorización
 - ✅ **Sistema de búsqueda** con filtros geográficos
 - ✅ **Intercambios** con flujo completo (propuesta → encuentro → confirmación y cierre por ambas partes) y chat por intercambio
-- ✅ **Sistema de reputación** básico
 - ✅ **Comunidad** con posts, likes, comentarios y compartir
+- ✅ **Recompensas**: puntos, niveles, catálogo y canje
+- ✅ **Educación**: módulos de sostenibilidad con cuestionarios
 - ✅ **Modo oscuro** con `ThemeToggle`
-- ✅ **Configuración de puertos** estable para desarrollo
-- 🟡 **Mapa interactivo**: pendiente de integrar
+- 🟡 **Reputación**: la API de calificaciones funciona, pero falta la pantalla para calificar y que las calificaciones actualicen la reputación
+- 🟡 **Empresas**: registro, panel y API de contribuciones; las páginas de contribuciones aún no usan la API
+- 🟡 **Eventos**: se guardan solo en el navegador
+- 🟡 **Configuración**: la página `/settings` aún no guarda los cambios
+- 🟡 **Mapa interactivo**: `/map` muestra un mapa de prueba, sin ítems reales
 - 🟡 **Notificaciones**: existen los endpoints, pero los eventos aún no las generan (no son en tiempo real)
 
 ### Funcionalidades Futuras
-- 🔄 **Recompensas verdes** por frecuencia de intercambio
 - 🤝 **Integración con ONGs** para donaciones
 - 🛠️ **Servicios ecológicos** (compostaje, reparaciones)
 - 📱 **App móvil nativa**
@@ -38,21 +41,22 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 - **Base de Datos**: PostgreSQL
 - **ORM**: SQLAlchemy 2.0 en modo **async** (`AsyncSession` + `asyncpg`) + Alembic
 - **Autenticación**: JWT (access + refresh) con sesiones guardadas en `user_sessions`
-- **Tests**: pytest + httpx (SQLite en memoria o PostgreSQL) y Vitest en el frontend
-- **CI**: GitHub Actions, por ahora solo con ejecución manual
+- **Tests**: pytest + httpx (SQLite en memoria o PostgreSQL)
 - *Redis y Celery están previstos pero todavía no se usan*
 
 ### Frontend
 - **Framework**: Next.js 15 (App Router) + React 19
 - **HTTP Client**: `fetch` con envoltorio `apiClient` (`frontend/src/lib/api.ts`)
 - **Estilos**: TailwindCSS 4 + componentes propios en `components/ui` (con modo oscuro)
+- **Sesión**: única para toda la app (`frontend/src/lib/session.ts`), con renovación automática del token
 - **Estado**: Hooks y estado local por página
+- **Tests**: Vitest 5
 - **Mapas**: Leaflet
 
 ### DevOps
-- **Contenedores**: Docker + Docker Compose
-- **Base de Datos**: PostgreSQL 15
-- **Cache**: Redis 7
+- **Base de Datos**: PostgreSQL 15 o posterior
+- **CI**: GitHub Actions, por ahora solo con ejecución manual (*Actions > CI > Run workflow*)
+- **Contenedores**: pendiente (`backend/Dockerfile` y `docker-compose.yml` todavía están vacíos)
 
 ## 📁 Estructura del Proyecto
 
@@ -64,22 +68,23 @@ greenloop/
 │   │   ├── core/           # Configuración y seguridad
 │   │   ├── models/         # Modelos SQLAlchemy
 │   │   ├── schemas/        # Esquemas Pydantic
-│   │   ├── services/       # Lógica de negocio
 │   │   └── utils/          # Utilidades (email, etc.)
 │   ├── alembic/            # Migraciones de BD
 │   ├── tests/              # Tests de la API (pytest)
 │   ├── pytest.ini
 │   ├── requirements.txt
-│   └── Dockerfile
+│   ├── Dockerfile          # Pendiente (vacío)
+│   └── README.md
 ├── frontend/               # App Next.js
 │   ├── src/
 │   │   ├── app/            # Páginas (App Router)
 │   │   ├── components/     # Componentes React (ui/, layout/, ...)
 │   │   ├── hooks/          # Hooks (useAuth, useTheme, ...)
-│   │   ├── lib/            # apiClient, constantes y utilidades
+│   │   ├── lib/            # apiClient, sesión, rutas protegidas y utilidades
 │   │   └── types/          # Tipos TypeScript
+│   ├── tests/              # Tests (Vitest)
 │   ├── package.json
-│   └── Dockerfile
+│   └── README.md
 ├── docs/                   # Documentación técnica
 │   ├── API_REFERENCIA.md
 │   ├── ARQUITECTURA_TECNICA.md
@@ -88,16 +93,16 @@ greenloop/
 │   ├── DISEÑO_BASE_DATOS.md
 │   └── ESPECIFICACIONES_TECNICAS.md
 ├── CHANGELOG.md
-├── docker-compose.yml      # Orquestación de servicios
+├── docker-compose.yml      # Pendiente (vacío)
 └── README.md
 ```
 
 ## 🚀 Inicio Rápido
 
 ### Prerrequisitos
-- Docker y Docker Compose
-- Node.js 18+ (para desarrollo local)
-- Python 3.11+ (para desarrollo local)
+- Node.js 22.13 o posterior (lo piden las pruebas del frontend)
+- Python 3.13 (versión con la que se prueba el backend)
+- PostgreSQL 15 o posterior
 
 ### 1. Clonar el Repositorio
 ```bash
@@ -106,15 +111,21 @@ cd GreeLoop
 ```
 
 ### 2. Configurar Variables de Entorno
-```bash
-# Backend
-cp backend/.env.example backend/.env
-# Editar backend/.env con tus configuraciones
+Crea `backend/.env` con, al menos:
 
-# Frontend
-cp frontend/.env.local.example frontend/.env.local
-# Editar frontend/.env.local con tus configuraciones
+```env
+ENVIRONMENT=development
+DEBUG=true
+DATABASE_URL=postgresql+asyncpg://usuario:clave@localhost:5432/greenloop
+SECRET_KEY=una-clave-larga-y-aleatoria
+JWT_SECRET_KEY=otra-clave-larga-y-aleatoria
+FRONTEND_URL=http://localhost:3009
+ADMIN_EMAILS=["tu-correo@ejemplo.com"]
 ```
+
+> No copies `backend/.env.example` tal cual: incluye variables que la configuración actual no admite (`DATABASE_HOST`, `EMAILS_FROM_EMAIL`, `RELOAD`, `LOG_LEVEL`…) y la API no arrancaría.
+
+El frontend no necesita configuración en local. Si el backend no está en `http://127.0.0.1:8000`, crea `frontend/.env.local` con `NEXT_PUBLIC_API_URL`.
 
 > ⚠️ **Nunca subas `.env`, `.env.backup`, bases de datos locales (`*.db`) ni archivos con credenciales.** El `.gitignore` ya los excluye. Genera un `SECRET_KEY` propio para cada entorno, por ejemplo con `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
 
@@ -125,10 +136,11 @@ cp frontend/.env.local.example frontend/.env.local
 | `SECRET_KEY` / `JWT_SECRET_KEY` | Firma de los tokens; deben ser largos, aleatorios y privados |
 | `FRONTEND_URL` | Base de los enlaces de los correos (verificación de email y recuperación de contraseña). Por defecto `http://localhost:3009` |
 | `ADMIN_EMAILS` | Lista JSON de emails con acceso de administrador |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` / `REFRESH_TOKEN_EXPIRE_DAYS` | Duración de los tokens (por defecto 30 minutos y 7 días) |
 | `UPLOAD_DIR` | Carpeta donde se guardan avatares e imágenes de ítems |
 
 #### Configuración de SMTP (backend)
-Para habilitar el envío de correos (recuperación de contraseña, notificaciones), define estas variables en `backend/.env`:
+Para habilitar el envío de correos (verificación de email y recuperación de contraseña), define estas variables en `backend/.env`:
 
 ```env
 SMTP_HOST=smtp.tu-proveedor.com
@@ -139,39 +151,50 @@ SMTP_PASSWORD=tu_password_smtp
 
 El módulo `backend/app/utils/email.py` utilizará estas credenciales y realizará `STARTTLS`. Si no se configuran `SMTP_HOST` y `SMTP_PORT`, el envío se desactiva.
 
-### 3. Iniciar los servicios en el servidor local
+### 3. Instalar dependencias
 ```bash
 # Backend
-cd backend && python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+cd backend
+python -m venv venv
+source venv/bin/activate  # En Windows: venv\Scripts\activate
+pip install -r requirements.txt
 
-# Frontend
-cd frontend && npm run dev
+# Frontend (en otra terminal)
+cd frontend
+npm ci
 ```
 
-### 4. Iniciar con Docker Compose
+### 4. Iniciar los servicios
 ```bash
-# Construir e iniciar todos los servicios
-docker-compose up --build
+# Backend (con el entorno virtual activado)
+cd backend
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-# O en modo detached
-docker-compose up -d --build
+# Frontend (en otra terminal)
+cd frontend
+npm run dev
 ```
 
-### 5. Ejecutar Migraciones
-```bash
-# Ejecutar migraciones de base de datos
-docker-compose exec backend alembic upgrade head
+### 5. Preparar la base de datos
+La base indicada en `DATABASE_URL` debe existir (por ejemplo, `createdb greenloop`). Al arrancar, la API crea las tablas que falten y las categorías por defecto.
 
-# Opcional: Cargar datos de prueba
-docker-compose exec backend python scripts/seed_data.py
-```
+- **Base nueva:** con la API arrancada al menos una vez, marca las migraciones como aplicadas (solo la primera vez):
+  ```bash
+  cd backend && alembic stamp head
+  ```
+- **Base ya existente**, después de actualizar el código:
+  ```bash
+  cd backend && alembic upgrade head
+  ```
+
+> `alembic upgrade head` todavía no funciona sobre una base vacía: las migraciones no crean todas las tablas (por ejemplo, `companies`).
 
 ### 6. Acceder a la Aplicación
 - **Frontend**: http://localhost:3009
 - **Backend API**: http://localhost:8000
 - **Documentación API**: http://localhost:8000/docs
 
-### 🌟 Nuevas Funcionalidades
+## 🌟 Funcionalidades en detalle
 
 #### Sección de Comunidad
 - **Posts de comunidad**: Los usuarios pueden crear posts para compartir experiencias, consejos y discusiones sobre sostenibilidad
@@ -182,15 +205,17 @@ docker-compose exec backend python scripts/seed_data.py
   - Usuarios logueados no miembros: "Unirme a la comunidad" (funcional)
   - Usuarios miembros: "Miembro activo" (estado confirmado)
 - **Persistencia de membresía**: Estado de membresía almacenado en localStorage
-- **API endpoints**: `/api/v1/community/posts` para gestión completa de posts
+- **Interacciones**: likes, comentarios y compartir, para usuarios y empresas
+- **API endpoints**: `/api/v1/community/feed` para publicar y consultar el feed
 
-#### Mejoras Técnicas
+#### Sesión y conexión con la API
+- **Sesión única**: usuarios y empresas comparten el mismo manejo de tokens; si el token caduca se renueva solo, y si la sesión ya no es válida se vuelve a la página que se quería abrir tras iniciar sesión
+- **Rutas protegidas**: definidas en un solo sitio (`frontend/src/lib/routes.ts`)
 - **Puertos estables**: Frontend siempre en puerto 3009, backend en puerto 8000
 - **Proxy configurado**: Redirección automática de `/api/*` al backend
-- **Experiencia de usuario mejorada**: URLs consistentes y predecibles
 
 #### Recuperación de contraseña
-- **Frontend**: Páginas `'/auth/forgot-password'` y `'/auth/reset-password'` con validaciones y feedback de estado
+- **Frontend**: Páginas `/auth/forgot-password` y `/auth/reset-password` con validaciones y feedback de estado
 - **Backend**: Endpoints
   - `POST /api/v1/auth/request-password-reset` con cuerpo `{ email }`, envía enlace con token
   - `POST /api/v1/auth/reset-password` con cuerpo `{ token, email, new_password, confirm_password }`
@@ -200,6 +225,7 @@ docker-compose exec backend python scripts/seed_data.py
 #### Verificación de email
 - `POST /api/v1/auth/request-email-verification` envía un correo con un token firmado (válido 48 h).
 - `POST /api/v1/auth/verify-email` exige ese token y que su email coincida con el de la cuenta.
+- Falta la página `/auth/verify-email` del frontend, a la que apunta el enlace del correo.
 
 #### Flujo de intercambio
 1. **Propuesta** (`POST /exchanges/`): quien pide ofrece uno de sus ítems a cambio.
@@ -213,31 +239,7 @@ Solo los dos participantes pueden ver el intercambio y escribir en su chat. Deta
 
 ## 🧪 Desarrollo Local
 
-### Backend (FastAPI)
-```bash
-cd backend
-
-# Crear entorno virtual
-python -m venv venv
-source venv/bin/activate  # En Windows: venv\Scripts\activate
-
-# Instalar dependencias
-pip install -r requirements.txt
-
-# Ejecutar servidor de desarrollo
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-### Frontend (Next.js)
-```bash
-cd frontend
-
-# Instalar dependencias
-npm install
-
-# Ejecutar servidor de desarrollo
-npm run dev
-```
+La instalación y el arranque están en [Inicio Rápido](#-inicio-rápido). El detalle de cada parte, en [backend/README.md](backend/README.md) y [frontend/README.md](frontend/README.md).
 
 ## 📊 Base de Datos
 
@@ -249,18 +251,24 @@ npm run dev
 - **Messages**: Chat de intercambios
 - **Ratings**: Sistema de calificaciones
 - **Notifications**: Notificaciones del sistema
-- **CommunityPosts**: Posts de la comunidad para discusiones
+- **CommunityFeedPosts**: Publicaciones de la comunidad, con sus likes y comentarios
+- **Companies** y **Contributions**: Empresas y sus contribuciones
+- **RewardEvents**: Movimientos de puntos de recompensa
 
 ### Migraciones
+Si cambias un modelo, crea también su migración: al arrancar, la API crea tablas nuevas, pero no añade columnas a las que ya existen.
+
 ```bash
-# Crear nueva migración
-docker-compose exec backend alembic revision --autogenerate -m "Descripción"
+cd backend
+
+# Crear nueva migración (revisa el archivo generado antes de aplicarla)
+alembic revision --autogenerate -m "Descripción"
 
 # Aplicar migraciones
-docker-compose exec backend alembic upgrade head
+alembic upgrade head
 
-# Rollback
-docker-compose exec backend alembic downgrade -1
+# Deshacer la última
+alembic downgrade -1
 ```
 
 ## 🧪 Testing
@@ -294,16 +302,24 @@ Para probar sobre PostgreSQL, como en producción, crea una base **vacía** cuyo
 
 ### Frontend
 ```bash
-# Ejecutar tests
-cd frontend && npm test
+cd frontend
 
-# Tests en modo watch
-npx vitest
+npm test             # Pruebas (Vitest)
+npx vitest           # Pruebas en modo watch
+npm run typecheck    # Tipos
+npm run lint         # ESLint
+npm run build        # Build de producción
 ```
+
+Las pruebas cubren la renovación de sesión, los mensajes de error, las rutas protegidas y la conversión de datos.
+
+### CI
+`.github/workflows/ci.yml` ejecuta las pruebas del backend (SQLite y PostgreSQL 16) y, en el frontend, tipos, lint, pruebas y build. Por ahora solo se lanza a mano.
 
 ## 📚 Documentación
 
 - **[Referencia de la API](docs/API_REFERENCIA.md)**: Endpoints reales, permisos y reglas
+- **[README del backend](backend/README.md)** y **[README del frontend](frontend/README.md)**: Guías de desarrollo
 - **[Changelog](CHANGELOG.md)**: Historial de cambios
 - **[Arquitectura Técnica](docs/ARQUITECTURA_TECNICA.md)**: Diseño del sistema y patrones
 - **[MVP Técnico](docs/MVP_TECNICO.md)**: Funcionalidades del producto mínimo viable
@@ -321,7 +337,7 @@ npx vitest
 
 ### Convenciones de Código
 - **Backend**: Seguir PEP 8 para Python
-- **Frontend**: Usar ESLint y Prettier
+- **Frontend**: Usar ESLint (`npm run lint`)
 - **Commits**: Usar Conventional Commits
 - **Branches**: `feature/`, `bugfix/`, `hotfix/`
 
@@ -334,7 +350,7 @@ npx vitest
 
 ### Convenciones de Commits (Conventional Commits)
 
-Usamos [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) para que el changelog y los releases se generen automáticamente:
+Usamos [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) para que las notas de cada release se generen automáticamente:
 
 - `feat: ...` nuevas funcionalidades
 - `fix: ...` correcciones de bugs
@@ -349,7 +365,7 @@ Ejemplos:
 - `feat(admin): mejorar contraste y añadir modo verdoso`
 - `fix(auth): corregir expiración de token`
 
-Al crear un tag `vX.Y.Z` y pushearlo, el workflow `Changelog & Release` publicará el Release con notas generadas.
+Para publicar una versión, lanza a mano el workflow `Release (manual)` desde GitHub Actions indicando el tag (`vX.Y.Z`); las notas se generan solas. El [CHANGELOG.md](CHANGELOG.md) se actualiza a mano.
 
 ## 📝 Roadmap
 
@@ -359,14 +375,22 @@ Al crear un tag `vX.Y.Z` y pushearlo, el workflow `Changelog & Release` publicar
 - [x] Frontend core (páginas principales, componentes)
 - [x] Interfaz para empresas y usuarios
 - [x] Sistema de intercambios y chat
-- [x] Sistema de contribuciones
+- [x] API de contribuciones de empresas
 - [x] Backend 100 % async y alineado con los modelos
-- [x] Tests automáticos del backend
-- [ ] Integración de mapas
-- [ ] Unificar manejo de sesión en el frontend (`apiClient` en todas las páginas)
-- [ ] Notificaciones generadas por los eventos (intercambios, mensajes)
-- [ ] Rate limiting y CORS de producción
-- [x] CI: pruebas en cada push
+- [x] Sesión única en el frontend (`apiClient` en todas las llamadas)
+- [x] Tests automáticos del backend y del frontend
+- [x] Flujo de CI (por ahora, manual)
+- [x] Dependencias del frontend sin vulnerabilidades conocidas (`npm audit`)
+- [ ] **Siguiente:** seguridad para producción (rate limiting, CORS y revisión de autenticación y recompensas)
+- [ ] **Después:** notificaciones generadas por los eventos y chat en tiempo real
+- [ ] Impacto de CO₂ con un único cálculo y panel de empresas
+- [ ] Conectar a la API los ajustes, las contribuciones y los eventos
+- [ ] Página de verificación de email
+- [ ] Pantalla de calificaciones y reputación calculada a partir de ellas
+- [ ] Integración de mapas con ítems reales
+- [ ] Migraciones que funcionen desde una base vacía
+- [ ] Docker (`Dockerfile` y `docker-compose.yml`)
+- [ ] CI automático en cada push
 - [ ] Deploy automático
 
 ### Fase 2: Mejoras (8 semanas)
@@ -384,7 +408,7 @@ Al crear un tag `vX.Y.Z` y pushearlo, el workflow `Changelog & Release` publicar
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
+Este proyecto está bajo la Licencia MIT (pendiente de añadir el archivo `LICENSE`).
 
 ## 👥 Equipo
 
