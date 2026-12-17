@@ -185,14 +185,14 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-100">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 dark:from-emerald-950/50 to-emerald-100 dark:to-emerald-900/50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">Panel de Administración</h1>
+          <h1 className="text-2xl font-bold text-text-primary">Panel de Administración</h1>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg">{error}</div>
+          <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg">{error}</div>
         )}
 
         {/* Usuarios */}
@@ -210,19 +210,19 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent>
             {loadingUsers ? (
-              <p className="text-gray-600">Cargando usuarios...</p>
+              <p className="text-text-secondary">Cargando usuarios...</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left">
                   <thead>
                     <tr>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Nombre</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Email</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Estado</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Acciones</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Nombre</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Email</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Estado</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-emerald-200">
+                  <tbody className="divide-y divide-emerald-200 dark:divide-emerald-800">
                     {(
                       // Filtro en cliente por nombre/usuario/ciudad
                       userQuery.trim()
@@ -236,8 +236,8 @@ export default function AdminPage() {
                         : users
                     ).map(u => (
                       <tr key={u.id} className="hover-verdoso-suave">
-                        <td className="p-3 text-gray-900 font-medium">{u.full_name || `${u.first_name} ${u.last_name}` || u.username}</td>
-                        <td className="p-3 text-gray-700">{(u as unknown as { email?: string }).email ?? '—'}</td>
+                        <td className="p-3 text-text-primary font-medium">{u.full_name || `${u.first_name} ${u.last_name}` || u.username}</td>
+                        <td className="p-3 text-text-body">{(u as unknown as { email?: string }).email ?? '—'}</td>
                         <td className="p-3">
                           <StatusBadge status={u.is_active ? 'Activo' : 'Inactivo'} />
                         </td>
@@ -264,7 +264,7 @@ export default function AdminPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-red-600"
+                            className="text-red-600 dark:text-red-400"
                             onClick={() => api.admin.users.delete(u.id)}
                           >
                             Eliminar
@@ -275,7 +275,7 @@ export default function AdminPage() {
                   </tbody>
                 </table>
                 {usersPagination && (
-                  <p className="text-sm text-gray-500 mt-2">Total: {usersPagination.total}</p>
+                  <p className="text-sm text-text-muted mt-2">Total: {usersPagination.total}</p>
                 )}
               </div>
             )}
@@ -287,10 +287,10 @@ export default function AdminPage() {
           <CardHeader className="flex items-center justify-between">
             <CardTitle className="text-xl">Items</CardTitle>
             <div className="flex items-center gap-2">
-              <label htmlFor="status" className="text-sm text-gray-700">Estado</label>
+              <label htmlFor="status" className="text-sm text-text-body">Estado</label>
               <select
                 id="status"
-                className="border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                className="border border-border-muted rounded-lg px-3 py-2 text-text-primary"
                 value={itemStatusFilter}
                 onChange={e => setItemStatusFilter(parseStatusFilter(e.target.value))}
               >
@@ -304,19 +304,19 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent>
             {loadingItems ? (
-              <p className="text-gray-600">Cargando items...</p>
+              <p className="text-text-secondary">Cargando items...</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left">
                   <thead>
                     <tr>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Título</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Estado</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Dueño</th>
-                      <th className="p-3 text-sm font-semibold text-gray-800">Acciones</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Título</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Estado</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Dueño</th>
+                      <th className="p-3 text-sm font-semibold text-text-primary">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-emerald-200">
+                  <tbody className="divide-y divide-emerald-200 dark:divide-emerald-800">
                     {(
                       // Filtro en cliente por estado si el backend no lo soporta
                       itemStatusFilter
@@ -324,7 +324,7 @@ export default function AdminPage() {
                         : items
                     ).map(i => (
                       <tr key={i.id} className="hover-verdoso-suave">
-                        <td className="p-3 text-gray-900 font-medium">{i.title ?? i.name}</td>
+                        <td className="p-3 text-text-primary font-medium">{i.title ?? i.name}</td>
                         <td className="p-3">
                           <StatusBadge status={String(i.status)} />
                         </td>
@@ -351,7 +351,7 @@ export default function AdminPage() {
                   </tbody>
                 </table>
                 {itemsPagination && (
-                  <p className="text-sm text-gray-500 mt-2">Total: {itemsPagination.total}</p>
+                  <p className="text-sm text-text-muted mt-2">Total: {itemsPagination.total}</p>
                 )}
               </div>
             )}

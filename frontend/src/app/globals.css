@@ -5,16 +5,22 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --page: #f9fafb;
   --surface: #ffffff;
   --surface-muted: #f9fafb;
   --surface-hover: #f3f4f6;
+  --surface-strong: #e5e7eb;
   --border: #e5e7eb;
   --border-muted: #d1d5db;
   --text-primary: #111827;
+  --text-body: #374151;
   --text-secondary: #4b5563;
   --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
   --primary: #059669;
   --primary-hover: #047857;
+  --primary-solid: #059669;
+  --primary-solid-hover: #047857;
   --primary-light: #d1fae5;
   --primary-50: #ecfdf5;
   --danger: #ef4444;
@@ -34,16 +40,22 @@
 .dark {
   --background: #0b1220;
   --foreground: #e5e7eb;
+  --page: #0b1220;
   --surface: #111827;
   --surface-muted: #1f2937;
   --surface-hover: #273244;
+  --surface-strong: #374151;
   --border: #273244;
   --border-muted: #374151;
   --text-primary: #f3f4f6;
+  --text-body: #e2e8f0;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
+  --text-subtle: #8292a8;
   --primary: #10b981;
   --primary-hover: #34d399;
+  --primary-solid: #059669;
+  --primary-solid-hover: #047857;
   --primary-light: #064e3b;
   --primary-50: #022c22;
   --danger: #f87171;
@@ -63,16 +75,22 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-page: var(--page);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-surface-hover: var(--surface-hover);
+  --color-surface-strong: var(--surface-strong);
   --color-border: var(--border);
   --color-border-muted: var(--border-muted);
   --color-text-primary: var(--text-primary);
+  --color-text-body: var(--text-body);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-solid-hover: var(--primary-solid-hover);
   --color-primary-light: var(--primary-light);
   --color-primary-50: var(--primary-50);
   --color-danger: var(--danger);

@@ -209,7 +209,7 @@ export const Header: React.FC = () => {
                 {/* Botón dinámico según tipo de usuario */}
                 {userType === 'company' && (
                   <Link href="/exchanges">
-                    <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
+                    <Button size="sm" className="bg-primary-solid hover:bg-primary-solid-hover text-white">
                       <Search className="h-4 w-4 mr-1" />
                       <span className="hidden sm:inline">Intercambios</span>
                     </Button>
@@ -217,7 +217,7 @@ export const Header: React.FC = () => {
                 )}
                 {userType !== 'company' && (!isUser(user) || !user.is_admin) && (
                   <Link href="/items/new">
-                    <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
+                    <Button size="sm" className="bg-primary-solid hover:bg-primary-solid-hover text-white">
                       <Plus className="h-4 w-4 mr-1" />
                       <span className="hidden sm:inline">Publicar</span>
                     </Button>
@@ -316,7 +316,7 @@ export const Header: React.FC = () => {
                   </Button>
                 </Link>
                 <Link href="/auth?mode=register">
-                  <Button size="sm" className="bg-primary hover:bg-primary-hover text-white">
+                  <Button size="sm" className="bg-primary-solid hover:bg-primary-solid-hover text-white">
                     Registrarse
                   </Button>
                 </Link>

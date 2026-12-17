@@ -49,13 +49,13 @@ function ResetPasswordPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 dark:from-green-950/50 to-blue-50 dark:to-blue-950/50 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-green-600">GreenLoop</h1>
-          <h2 className="mt-6 text-2xl font-extrabold text-gray-900">Restablece tu contraseña</h2>
+          <h1 className="text-3xl font-bold text-green-600 dark:text-green-400">GreenLoop</h1>
+          <h2 className="mt-6 text-2xl font-extrabold text-text-primary">Restablece tu contraseña</h2>
         </div>
-        <div className="bg-white rounded-lg shadow-lg p-8">
+        <div className="bg-surface rounded-lg shadow-lg p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <Input
               label="Nueva contraseña"
@@ -76,8 +76,8 @@ function ResetPasswordPageContent() {
               placeholder="Repite tu contraseña"
               icon={Lock}
             />
-            {success && <p className="text-green-600 text-sm">{success}</p>}
-            {error && <p className="text-red-600 text-sm">{error}</p>}
+            {success && <p className="text-green-600 dark:text-green-400 text-sm">{success}</p>}
+            {error && <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? 'Guardando...' : 'Restablecer contraseña'}
             </Button>

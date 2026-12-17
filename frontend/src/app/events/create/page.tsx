@@ -116,9 +116,9 @@ export default function CreateEventPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-surface shadow-sm border-b dark:border-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -131,8 +131,8 @@ export default function CreateEventPage() {
                 <span>Volver</span>
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Crear Nuevo Evento</h1>
-                <p className="text-gray-600">Comparte tu evento con la comunidad GreenLoop</p>
+                <h1 className="text-2xl font-bold text-text-primary">Crear Nuevo Evento</h1>
+                <p className="text-text-secondary">Comparte tu evento con la comunidad GreenLoop</p>
               </div>
             </div>
             <div className="flex space-x-3">
@@ -152,15 +152,15 @@ export default function CreateEventPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Información Básica */}
-          <div className="bg-white rounded-lg shadow-sm border p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-              <Calendar className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow-sm border p-6 dark:border-border">
+            <h2 className="text-lg font-semibold text-text-primary mb-6 flex items-center">
+              <Calendar className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Información Básica
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Título del Evento *
                 </label>
                 <Input
@@ -174,7 +174,7 @@ export default function CreateEventPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Descripción *
                 </label>
                 <Textarea
@@ -188,13 +188,13 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Tipo de Evento *
                 </label>
                 <select
                   value={formData.type}
                   onChange={(e) => handleInputChange('type', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-gray-900 font-medium"
+                  className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-input-bg text-text-primary font-medium"
                   required
                 >
                   {eventTypes.map(type => (
@@ -206,7 +206,7 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Organizador *
                 </label>
                 <Input
@@ -221,15 +221,15 @@ export default function CreateEventPage() {
           </div>
 
           {/* Fecha y Ubicación */}
-          <div className="bg-white rounded-lg shadow-sm border p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-              <MapPin className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow-sm border p-6 dark:border-border">
+            <h2 className="text-lg font-semibold text-text-primary mb-6 flex items-center">
+              <MapPin className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Fecha y Ubicación
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Fecha *
                 </label>
                 <Input
@@ -241,7 +241,7 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Hora *
                 </label>
                 <Input
@@ -262,7 +262,7 @@ export default function CreateEventPage() {
                       onChange={() => handleInputChange('isVirtual', false)}
                       className="mr-2 text-green-600 focus:ring-green-500"
                     />
-                    <span className="text-gray-900 font-medium">Presencial</span>
+                    <span className="text-text-primary font-medium">Presencial</span>
                   </label>
                   <label className="flex items-center cursor-pointer">
                     <input
@@ -272,7 +272,7 @@ export default function CreateEventPage() {
                       onChange={() => handleInputChange('isVirtual', true)}
                       className="mr-2 text-green-600 focus:ring-green-500"
                     />
-                    <span className="text-gray-900 font-medium">Virtual</span>
+                    <span className="text-text-primary font-medium">Virtual</span>
                   </label>
                 </div>
                 
@@ -288,15 +288,15 @@ export default function CreateEventPage() {
           </div>
 
           {/* Capacidad y Precio */}
-          <div className="bg-white rounded-lg shadow-sm border p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-              <Users className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow-sm border p-6 dark:border-border">
+            <h2 className="text-lg font-semibold text-text-primary mb-6 flex items-center">
+              <Users className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Capacidad y Precio
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-text-body mb-2">
                   Capacidad Máxima *
                 </label>
                 <Input
@@ -319,11 +319,11 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+                <label className="block text-sm font-medium text-text-body mb-3">
                   Tipo de Evento *
                 </label>
                 <div className="space-y-3 mb-4">
-                  <label className="flex items-center cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                  <label className="flex items-center cursor-pointer p-3 border border-border rounded-lg hover:bg-surface-muted transition-colors">
                     <input
                       type="radio"
                       name="eventPrice"
@@ -335,12 +335,12 @@ export default function CreateEventPage() {
                       className="mr-3 text-green-600 focus:ring-green-500"
                     />
                     <div>
-                      <span className="text-gray-900 font-medium">Gratuito</span>
-                      <p className="text-sm text-gray-500">Sin costo para los participantes</p>
+                      <span className="text-text-primary font-medium">Gratuito</span>
+                      <p className="text-sm text-text-muted">Sin costo para los participantes</p>
                     </div>
                   </label>
                   
-                  <label className="flex items-center cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                  <label className="flex items-center cursor-pointer p-3 border border-border rounded-lg hover:bg-surface-muted transition-colors">
                     <input
                       type="radio"
                       name="eventPrice"
@@ -349,19 +349,19 @@ export default function CreateEventPage() {
                       className="mr-3 text-green-600 focus:ring-green-500"
                     />
                     <div>
-                      <span className="text-gray-900 font-medium">De pago</span>
-                      <p className="text-sm text-gray-500">Requiere pago para participar</p>
+                      <span className="text-text-primary font-medium">De pago</span>
+                      <p className="text-sm text-text-muted">Requiere pago para participar</p>
                     </div>
                   </label>
                 </div>
                 
                 {!formData.isFree && (
                   <div className="mt-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-text-body mb-2">
                       Precio *
                     </label>
                     <div className="flex">
-                      <select className="px-3 py-2 border border-gray-300 rounded-l-lg bg-gray-50 text-gray-700 text-sm font-medium focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                      <select className="px-3 py-2 border border-input-border rounded-l-lg bg-surface-muted text-text-body text-sm font-medium focus:ring-2 focus:ring-green-500 focus:border-transparent">
                         <option value="COP">COP</option>
                         <option value="USD">USD</option>
                       </select>
@@ -382,9 +382,9 @@ export default function CreateEventPage() {
           </div>
 
           {/* Tags */}
-          <div className="bg-white rounded-lg shadow-sm border p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-              <Tag className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow-sm border p-6 dark:border-border">
+            <h2 className="text-lg font-semibold text-text-primary mb-6 flex items-center">
+              <Tag className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Etiquetas
             </h2>
             
@@ -407,13 +407,13 @@ export default function CreateEventPage() {
                   {formData.tags.map((tag, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 text-green-800"
+                      className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300"
                     >
                       {tag}
                       <button
                         type="button"
                         onClick={() => removeTag(tag)}
-                        className="ml-2 text-green-600 hover:text-green-800"
+                        className="ml-2 text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300"
                       >
                         ×
                       </button>

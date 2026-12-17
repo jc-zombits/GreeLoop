@@ -36,13 +36,13 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
       size="sm"
     >
       <div className="space-y-4">
-        <div className="flex items-start p-4 bg-green-50 rounded-md border border-green-200">
+        <div className="flex items-start p-4 bg-green-50 dark:bg-green-950/40 rounded-md border border-green-200 dark:border-green-800">
           <div className="flex-shrink-0">
-            <CheckCircle className="h-6 w-6 text-green-600" />
+            <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
           </div>
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-green-800">Operación exitosa</h3>
-            <p className="mt-2 text-sm text-green-700">{message}</p>
+            <h3 className="text-sm font-medium text-green-800 dark:text-green-300">Operación exitosa</h3>
+            <p className="mt-2 text-sm text-green-700 dark:text-green-300">{message}</p>
           </div>
         </div>
         <div className="flex justify-end">

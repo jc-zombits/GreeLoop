@@ -101,9 +101,9 @@ function Chat() {
 
   if (!otherUser) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">{error}</p>
+          <p className="text-text-secondary mb-4">{error}</p>
           <Link href="/messages/conversations">
             <Button>Ver conversaciones</Button>
           </Link>
@@ -113,20 +113,20 @@ function Chat() {
   }
 
   return (
-    <div className="h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col">
-      <div className="bg-white border-b border-gray-200 px-4 py-4">
+    <div className="h-[calc(100dvh-4rem)] bg-page flex flex-col">
+      <div className="bg-surface border-b border-border px-4 py-4">
         <div className="max-w-4xl mx-auto flex items-center space-x-4">
           <Link
             href="/messages/conversations"
             aria-label="Volver a las conversaciones"
-            className="text-green-600 hover:text-green-700"
+            className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300"
           >
             <ArrowLeft className="h-6 w-6" />
           </Link>
           <Avatar src={otherUser.avatar_url} name={otherUser.full_name || otherUser.username} className="h-12 w-12" />
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">{otherUser.full_name || otherUser.username}</h1>
-            <Link href={`/users/${otherUser.id}`} className="text-sm text-gray-600 hover:text-green-700">
+            <h1 className="text-xl font-semibold text-text-primary">{otherUser.full_name || otherUser.username}</h1>
+            <Link href={`/users/${otherUser.id}`} className="text-sm text-text-secondary hover:text-green-700 dark:hover:text-green-300">
               @{otherUser.username}
             </Link>
           </div>
@@ -134,9 +134,9 @@ function Chat() {
       </div>
 
       {exchange && (
-        <div className="bg-blue-50 border-b border-blue-200 px-4 py-3">
+        <div className="bg-blue-50 dark:bg-blue-950/40 border-b border-blue-200 dark:border-blue-800 px-4 py-3">
           <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 text-sm">
-            <p className="flex items-center text-blue-900">
+            <p className="flex items-center text-blue-900 dark:text-blue-200">
               <Package className="h-5 w-5 mr-2 flex-shrink-0" />
               {exchange.requester_item.title} ↔ {exchange.owner_item.title} ({exchangeStatus(exchange.status).label})
             </p>
@@ -150,7 +150,7 @@ function Chat() {
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="max-w-4xl mx-auto space-y-3">
           {messages.length === 0 && (
-            <p className="text-center text-gray-500 py-12">Aún no hay mensajes. Escribe el primero.</p>
+            <p className="text-center text-text-muted py-12">Aún no hay mensajes. Escribe el primero.</p>
           )}
           {messages.map((message) => {
             const isOwn = message.sender_id === user?.id;
@@ -158,11 +158,11 @@ function Chat() {
               <div key={message.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`max-w-[80%] px-4 py-2 rounded-lg ${
-                    isOwn ? 'bg-green-600 text-white' : 'bg-white border border-gray-200 text-gray-900'
+                    isOwn ? 'bg-green-600 text-white' : 'bg-surface border border-border text-text-primary'
                   }`}
                 >
                   <p className="text-sm break-words whitespace-pre-line">{message.content}</p>
-                  <p className={`text-xs mt-1 ${isOwn ? 'text-green-100' : 'text-gray-500'}`}>
+                  <p className={`text-xs mt-1 ${isOwn ? 'text-green-100' : 'text-text-muted'}`}>
                     {formatTime(message.created_at)}
                     {isOwn && message.is_read && ' · Leído'}
                   </p>
@@ -174,8 +174,8 @@ function Chat() {
         </div>
       </div>
 
-      <form onSubmit={handleSend} className="bg-white border-t border-gray-200 px-4 py-4">
-        {error && <p role="alert" className="max-w-4xl mx-auto mb-2 text-sm text-red-600">{error}</p>}
+      <form onSubmit={handleSend} className="bg-surface border-t border-border px-4 py-4">
+        {error && <p role="alert" className="max-w-4xl mx-auto mb-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
         <div className="max-w-4xl mx-auto flex items-center space-x-4">
           <input
             type="text"
@@ -183,7 +183,7 @@ function Chat() {
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Escribe tu mensaje..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500"
+            className="flex-1 px-4 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-primary placeholder:text-text-muted"
           />
           <Button type="submit" aria-label="Enviar" disabled={sending || !newMessage.trim()} className="px-6">
             <Send className="h-4 w-4" />

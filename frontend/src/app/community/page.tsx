@@ -144,11 +144,11 @@ const CommunityPage: React.FC = () => {
   const getPostTypeIcon = (type: string) => {
     switch (type) {
       case 'success_story':
-        return <Award className="h-4 w-4 text-green-600" />;
+        return <Award className="h-4 w-4 text-green-600 dark:text-green-400" />;
       case 'tip':
-        return <TrendingUp className="h-4 w-4 text-blue-600" />;
+        return <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
       default:
-        return <MessageCircle className="h-4 w-4 text-gray-600" />;
+        return <MessageCircle className="h-4 w-4 text-text-secondary" />;
     }
   };
 
@@ -229,17 +229,17 @@ const CommunityPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando comunidad...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 dark:border-green-500 mx-auto"></div>
+          <p className="mt-4 text-text-secondary">Cargando comunidad...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-green-600 to-green-700 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -261,30 +261,30 @@ const CommunityPage: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
             <Card className="text-center">
               <CardContent className="pt-6">
-                <Users className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{formatNumber(stats.totalUsers)}</div>
-                <div className="text-sm text-gray-600">Usuarios activos</div>
+                <Users className="h-8 w-8 text-green-600 dark:text-green-400 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-text-primary">{formatNumber(stats.totalUsers)}</div>
+                <div className="text-sm text-text-secondary">Usuarios activos</div>
               </CardContent>
             </Card>
             <Card className="text-center">
               <CardContent className="pt-6">
-                <MessageCircle className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{formatNumber(stats.totalExchanges)}</div>
-                <div className="text-sm text-gray-600">Intercambios realizados</div>
+                <MessageCircle className="h-8 w-8 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-text-primary">{formatNumber(stats.totalExchanges)}</div>
+                <div className="text-sm text-text-secondary">Intercambios realizados</div>
               </CardContent>
             </Card>
             <Card className="text-center">
               <CardContent className="pt-6">
-                <Heart className="h-8 w-8 text-red-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{formatNumber(stats.itemsSaved)}</div>
-                <div className="text-sm text-gray-600">Items salvados</div>
+                <Heart className="h-8 w-8 text-red-600 dark:text-red-400 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-text-primary">{formatNumber(stats.itemsSaved)}</div>
+                <div className="text-sm text-text-secondary">Items salvados</div>
               </CardContent>
             </Card>
             <Card className="text-center">
               <CardContent className="pt-6">
-                <TrendingUp className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{stats.co2Reduced}kg</div>
-                <div className="text-sm text-gray-600">CO₂ reducido</div>
+                <TrendingUp className="h-8 w-8 text-purple-600 dark:text-purple-400 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-text-primary">{stats.co2Reduced}kg</div>
+                <div className="text-sm text-text-secondary">CO₂ reducido</div>
               </CardContent>
             </Card>
           </div>
@@ -312,20 +312,20 @@ const CommunityPage: React.FC = () => {
                 <CardContent>
                   <form onSubmit={handleCreatePost} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-text-body mb-1">
                         Título (opcional)
                       </label>
                       <input
                         type="text"
                         value={newPost.title}
                         onChange={(e) => setNewPost(prev => ({ ...prev, title: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         placeholder="Título de tu publicación..."
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-text-body mb-1">
                         Contenido *
                       </label>
                       <textarea
@@ -333,19 +333,19 @@ const CommunityPage: React.FC = () => {
                         onChange={(e) => setNewPost(prev => ({ ...prev, content: e.target.value }))}
                         required
                         rows={4}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         placeholder="¿Qué quieres compartir con la comunidad?"
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-text-body mb-1">
                         Tipo de publicación
                       </label>
                       <select
                         value={newPost.post_type}
                         onChange={(e) => setNewPost(prev => ({ ...prev, post_type: e.target.value as PostType }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                       >
                         <option value="general">General</option>
                         <option value="tip">Consejo</option>
@@ -354,7 +354,7 @@ const CommunityPage: React.FC = () => {
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-text-body mb-1">
                         Adjunto (opcional)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -367,7 +367,7 @@ const CommunityPage: React.FC = () => {
                               media_url: e.target.value === 'none' ? '' : prev.media_url
                             }))
                           }
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                          className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         >
                           <option value="none">Sin adjunto</option>
                           <option value="image">Imagen (URL)</option>
@@ -377,7 +377,7 @@ const CommunityPage: React.FC = () => {
                           type="url"
                           value={newPost.media_url}
                           onChange={(e) => setNewPost(prev => ({ ...prev, media_url: e.target.value }))}
-                          className="sm:col-span-2 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                          className="sm:col-span-2 w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                           placeholder={
                             newPost.media_type === 'video'
                               ? 'https://ejemplo.com/video.mp4'
@@ -421,8 +421,8 @@ const CommunityPage: React.FC = () => {
             <div className="mb-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Actividad de la Comunidad</h2>
-                  <p className="text-gray-600">Descubre las últimas historias y consejos de nuestra comunidad</p>
+                  <h2 className="text-2xl font-bold text-text-primary mb-2">Actividad de la Comunidad</h2>
+                  <p className="text-text-secondary">Descubre las últimas historias y consejos de nuestra comunidad</p>
                 </div>
               </div>
             </div>
@@ -435,11 +435,11 @@ const CommunityPage: React.FC = () => {
                       <div className="flex items-center space-x-3">
                         <Avatar src={post.author.avatar} name={post.author.name} />
                         <div>
-                          <div className="font-semibold text-gray-900">
+                          <div className="font-semibold text-text-primary">
                             {post.author.name}{' '}
-                            <span className="text-gray-500 font-normal">@{post.author.username}</span>
+                            <span className="text-text-muted font-normal">@{post.author.username}</span>
                           </div>
-                          <div className="flex items-center text-sm text-gray-600">
+                          <div className="flex items-center text-sm text-text-secondary">
                             <MapPin className="h-3 w-3 mr-1" />
                             {post.author.location}
                             <span className="mx-2">•</span>
@@ -448,15 +448,15 @@ const CommunityPage: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-1 text-xs bg-gray-100 px-2 py-1 rounded-full">
+                      <div className="flex items-center space-x-1 text-xs bg-surface-hover px-2 py-1 rounded-full">
                         {getPostTypeIcon(post.post_type)}
                         <span>{getPostTypeLabel(post.post_type)}</span>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    {post.title ? <div className="font-semibold text-gray-900 mb-2">{post.title}</div> : null}
-                    <p className="text-gray-700 mb-4 whitespace-pre-wrap">{post.content}</p>
+                    {post.title ? <div className="font-semibold text-text-primary mb-2">{post.title}</div> : null}
+                    <p className="text-text-body mb-4 whitespace-pre-wrap">{post.content}</p>
 
                     {post.media_type === 'image' && post.media_url ? (
                       <img
@@ -471,10 +471,10 @@ const CommunityPage: React.FC = () => {
                       <video className="w-full rounded-lg mb-4" controls preload="metadata" src={post.media_url} />
                     ) : null}
 
-                    <div className="flex items-center gap-6 text-sm text-gray-600">
+                    <div className="flex items-center gap-6 text-sm text-text-secondary">
                       <button
                         type="button"
-                        className={`flex items-center space-x-1 ${post.is_liked ? 'text-red-600' : 'hover:text-red-600'}`}
+                        className={`flex items-center space-x-1 ${post.is_liked ? 'text-red-600 dark:text-red-400' : 'hover:text-red-600 dark:hover:text-red-400'}`}
                         onClick={() => toggleLike(post.id)}
                         disabled={!isAuthenticated}
                       >
@@ -483,7 +483,7 @@ const CommunityPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        className="flex items-center space-x-1 hover:text-blue-600"
+                        className="flex items-center space-x-1 hover:text-blue-600 dark:hover:text-blue-400"
                         onClick={() => toggleComments(post.id)}
                       >
                         <MessageCircle className="h-4 w-4" />
@@ -491,7 +491,7 @@ const CommunityPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        className="flex items-center space-x-1 hover:text-gray-900"
+                        className="flex items-center space-x-1 hover:text-text-primary"
                         onClick={() => sharePost(post.id)}
                       >
                         <Share2 className="h-4 w-4" />
@@ -500,18 +500,18 @@ const CommunityPage: React.FC = () => {
                     </div>
 
                     {expandedPostId === post.id ? (
-                      <div className="mt-5 border-t border-gray-200 pt-4 space-y-4">
+                      <div className="mt-5 border-t border-border pt-4 space-y-4">
                         <div className="space-y-3">
                           {(commentsByPostId[post.id] || []).map((c) => (
                             <div key={c.id} className="flex items-start gap-3">
                               <Avatar src={c.author.avatar} name={c.author.name} className="h-8 w-8 text-sm" />
                               <div className="flex-1">
-                                <div className="text-sm text-gray-900">
+                                <div className="text-sm text-text-primary">
                                   <span className="font-semibold">{c.author.name}</span>{' '}
-                                  <span className="text-gray-500">@{c.author.username}</span>
-                                  <span className="text-gray-400"> · {new Date(c.created_at).toLocaleDateString()}</span>
+                                  <span className="text-text-muted">@{c.author.username}</span>
+                                  <span className="text-text-subtle"> · {new Date(c.created_at).toLocaleDateString()}</span>
                                 </div>
-                                <div className="text-sm text-gray-700 whitespace-pre-wrap">{c.content}</div>
+                                <div className="text-sm text-text-body whitespace-pre-wrap">{c.content}</div>
                               </div>
                             </div>
                           ))}
@@ -525,7 +525,7 @@ const CommunityPage: React.FC = () => {
                               onChange={(e) =>
                                 setCommentDraftByPostId((prev) => ({ ...prev, [post.id]: e.target.value }))
                               }
-                              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                              className="flex-1 px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                               placeholder="Escribe un comentario..."
                             />
                             <Button
@@ -539,7 +539,7 @@ const CommunityPage: React.FC = () => {
                             </Button>
                           </div>
                         ) : (
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-text-secondary">
                             Inicia sesión para comentar.
                           </div>
                         )}
@@ -554,8 +554,8 @@ const CommunityPage: React.FC = () => {
           {/* Top Users Sidebar */}
           <div>
             <div className="mb-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Usuarios Destacados</h2>
-              <p className="text-gray-600">Los miembros más activos de nuestra comunidad</p>
+              <h2 className="text-xl font-bold text-text-primary mb-2">Usuarios Destacados</h2>
+              <p className="text-text-secondary">Los miembros más activos de nuestra comunidad</p>
             </div>
 
             <div className="space-y-4">
@@ -570,16 +570,16 @@ const CommunityPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex-1">
-                        <div className="font-semibold text-gray-900">{user.name}</div>
-                        <div className="flex items-center text-sm text-gray-600">
+                        <div className="font-semibold text-text-primary">{user.name}</div>
+                        <div className="flex items-center text-sm text-text-secondary">
                           <MapPin className="h-3 w-3 mr-1" />
                           {user.location}
                         </div>
                         <div className="flex items-center space-x-3 text-sm">
-                          <span className="text-green-600 font-medium">
+                          <span className="text-green-600 dark:text-green-400 font-medium">
                             {user.totalExchanges} intercambios
                           </span>
-                          <div className="flex items-center text-yellow-600">
+                          <div className="flex items-center text-yellow-600 dark:text-yellow-400">
                             <Star className="h-3 w-3 mr-1" />
                             {user.rating}
                           </div>
@@ -592,16 +592,16 @@ const CommunityPage: React.FC = () => {
             </div>
 
             {/* Join Community CTA */}
-            <Card className="mt-8 bg-green-50 border-green-200">
+            <Card className="mt-8 bg-green-50 dark:bg-green-950/40 border-green-200 dark:border-green-800">
               <CardContent className="pt-6 text-center">
-                <Users className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                <Users className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
                 {isAuthenticated ? (
                   isCommunityMember ? (
                     <>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      <h3 className="text-lg font-semibold text-text-primary mb-2">
                         ¡Ya eres parte de la comunidad!
                       </h3>
-                      <p className="text-gray-600 mb-4">
+                      <p className="text-text-secondary mb-4">
                         Gracias por ser parte activa de nuestra comunidad sostenible. Sigue compartiendo y aprendiendo.
                       </p>
                       <Button className="w-full bg-green-600 hover:bg-green-700" disabled>
@@ -611,10 +611,10 @@ const CommunityPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      <h3 className="text-lg font-semibold text-text-primary mb-2">
                         ¡Únete a la comunidad!
                       </h3>
-                      <p className="text-gray-600 mb-4">
+                      <p className="text-text-secondary mb-4">
                         Forma parte activa de nuestra comunidad sostenible y comparte tus experiencias.
                       </p>
                       <Button 
@@ -628,10 +628,10 @@ const CommunityPage: React.FC = () => {
                   )
                 ) : (
                   <>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    <h3 className="text-lg font-semibold text-text-primary mb-2">
                       ¡Únete a la comunidad!
                     </h3>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-text-secondary mb-4">
                       Crea tu cuenta gratuita para formar parte de una comunidad comprometida con la sostenibilidad.
                     </p>
                     <Link href="/auth?mode=register">

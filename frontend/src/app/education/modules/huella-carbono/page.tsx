@@ -145,7 +145,7 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center justify-between">
@@ -174,13 +174,13 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2"><Leaf className="h-5 w-5" /> Introducción</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700 mb-4">
+                <p className="text-text-body mb-4">
                   La huella de carbono cuantifica las emisiones de gases de efecto invernadero (GEI) generadas por una actividad, organización o producto, normalmente expresadas en CO2 equivalente (CO2e).
                   Se basa en estándares como GHG Protocol e ISO 14064 y se organiza en alcances (1, 2 y 3).
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {objectives.map((obj, i) => (
-                    <span key={i} className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-sm">{obj}</span>
+                    <span key={i} className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full text-sm">{obj}</span>
                   ))}
                 </div>
               </CardContent>
@@ -201,7 +201,7 @@ const Page: React.FC = () => {
                     allowFullScreen
                   />
                 </div>
-                <p className="text-sm text-gray-600 mt-3">Video divulgativo en español para introducir conceptos clave de medición y reducción.</p>
+                <p className="text-sm text-text-secondary mt-3">Video divulgativo en español para introducir conceptos clave de medición y reducción.</p>
               </CardContent>
             </Card>
 
@@ -213,10 +213,10 @@ const Page: React.FC = () => {
                 <div className="space-y-6">
                   {quiz.map((q, i) => (
                     <div key={i}>
-                      <p className="font-medium text-gray-900 mb-2">{i + 1}. {q.question}</p>
+                      <p className="font-medium text-text-primary mb-2">{i + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {q.options.map((opt, j) => (
-                          <label key={j} className="flex items-center gap-2 text-gray-900 hover:bg-gray-50 rounded-md px-2 py-1">
+                          <label key={j} className="flex items-center gap-2 text-text-primary hover:bg-surface-muted rounded-md px-2 py-1">
                             <input
                               type="radio"
                               name={`q-${i}`}
@@ -224,23 +224,23 @@ const Page: React.FC = () => {
                               onChange={() => handleAnswer(i, j)}
                               className="accent-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600"
                             />
-                            <span className="text-gray-900">{opt}</span>
+                            <span className="text-text-primary">{opt}</span>
                           </label>
                         ))}
                       </div>
                       {score !== null && (
-                        <p className={answers[i] === q.correctIndex ? 'text-green-700' : 'text-red-700'}>
+                        <p className={answers[i] === q.correctIndex ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
                           {answers[i] === q.correctIndex ? 'Correcto' : 'Incorrecto'}
                         </p>
                       )}
                       {score !== null && q.explanation && (
-                        <p className="text-gray-600 text-sm mt-1">{q.explanation}</p>
+                        <p className="text-text-secondary text-sm mt-1">{q.explanation}</p>
                       )}
                     </div>
                   ))}
                   <Button onClick={checkQuiz} className="bg-emerald-600 hover:bg-emerald-700">Calcular puntaje</Button>
                   {score !== null && (
-                    <p className="text-gray-900 font-semibold">Tu puntaje: {score} / {quiz.length}</p>
+                    <p className="text-text-primary font-semibold">Tu puntaje: {score} / {quiz.length}</p>
                   )}
                 </div>
               </CardContent>
@@ -253,9 +253,9 @@ const Page: React.FC = () => {
               <CardContent>
                 <div className="space-y-3">
                   {flashcards.map((fc, i) => (
-                    <details key={i} className="bg-white rounded-lg border p-4">
-                      <summary className="cursor-pointer font-medium text-gray-900">{fc.term}</summary>
-                      <p className="mt-2 text-gray-700">{fc.definition}</p>
+                    <details key={i} className="bg-surface rounded-lg border p-4 dark:border-border">
+                      <summary className="cursor-pointer font-medium text-text-primary">{fc.term}</summary>
+                      <p className="mt-2 text-text-body">{fc.definition}</p>
                     </details>
                   ))}
                 </div>
@@ -269,10 +269,10 @@ const Page: React.FC = () => {
                 <CardTitle>Recursos</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc list-inside space-y-2 text-gray-700">
+                <ul className="list-disc list-inside space-y-2 text-text-body">
                   {resources.map((r) => (
                     <li key={r.url}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:text-emerald-800 underline">
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-300 underline">
                         {r.title}
                       </a>
                     </li>
@@ -286,12 +286,12 @@ const Page: React.FC = () => {
                 <CardTitle>Finalizar módulo</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700 mb-3">Marca este módulo como completado para registrar tu progreso.</p>
-                <Button onClick={markCompleted} className={completed ? 'bg-gray-300 text-gray-700 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'} disabled={completed}>
+                <p className="text-text-body mb-3">Marca este módulo como completado para registrar tu progreso.</p>
+                <Button onClick={markCompleted} className={completed ? 'bg-gray-300 dark:bg-gray-700 text-text-body cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'} disabled={completed}>
                   {completed ? <><CheckCircle className="mr-2 h-4 w-4" /> Módulo completado</> : 'Marcar como completado'}
                 </Button>
                 {completed && (
-                  <p className="text-sm text-gray-600 mt-2">Tu progreso se guarda localmente en tu navegador.</p>
+                  <p className="text-sm text-text-secondary mt-2">Tu progreso se guarda localmente en tu navegador.</p>
                 )}
               </CardContent>
             </Card>

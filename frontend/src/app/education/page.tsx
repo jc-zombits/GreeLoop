@@ -191,7 +191,7 @@ const EducationPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-green-600 via-green-700 to-blue-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -220,17 +220,17 @@ const EducationPage: React.FC = () => {
       </div>
 
       {/* Impact Stats Section */}
-      <div className="py-16 bg-white">
+      <div className="py-16 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl font-bold text-text-primary mb-4">
               Nuestro Impacto Global
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
               Juntos estamos creando un cambio real y medible
             </p>
             {error && (
-              <p className="text-sm text-amber-600 mt-2">
+              <p className="text-sm text-amber-600 dark:text-amber-400 mt-2">
                 {error}
               </p>
             )}
@@ -238,8 +238,8 @@ const EducationPage: React.FC = () => {
           
           {loading ? (
             <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-green-600" />
-              <span className="ml-2 text-gray-600">Cargando estadísticas...</span>
+              <Loader2 className="h-8 w-8 animate-spin text-green-600 dark:text-green-400" />
+              <span className="ml-2 text-text-secondary">Cargando estadísticas...</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -249,14 +249,14 @@ const EducationPage: React.FC = () => {
                   <Card key={stat.id} className="text-center hover:shadow-lg transition-shadow">
                     <CardContent className="pt-6">
                       <div className="flex justify-center mb-4">
-                        <div className="bg-green-100 rounded-full p-3">
-                          <IconComponent className="h-8 w-8 text-green-600" />
+                        <div className="bg-green-100 dark:bg-green-900/50 rounded-full p-3">
+                          <IconComponent className="h-8 w-8 text-green-600 dark:text-green-400" />
                         </div>
                       </div>
-                      <div className="text-3xl font-bold text-gray-900 mb-2">
+                      <div className="text-3xl font-bold text-text-primary mb-2">
                         {stat.value}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-text-secondary">
                         {stat.title}
                       </div>
                     </CardContent>
@@ -269,13 +269,13 @@ const EducationPage: React.FC = () => {
       </div>
 
       {/* Progress Statistics Section (dinámico por usuario) */}
-      <div className="py-16 bg-gray-50">
+      <div className="py-16 bg-page">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl font-bold text-text-primary mb-4">
               Tu Progreso en los Módulos
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
               Las barras están en “marca de agua” y se rellenan al completar.
             </p>
           </div>
@@ -289,14 +289,14 @@ const EducationPage: React.FC = () => {
                   const percent = Math.max(0, Math.min(100, mod.percent));
                   return (
                     <div key={mod.id} className="space-y-2">
-                      <div className="flex items-center justify-between text-sm text-gray-700">
+                      <div className="flex items-center justify-between text-sm text-text-body">
                         <span className="font-medium">{mod.title}</span>
-                        <span className={mod.completed ? 'text-green-700 font-medium' : 'text-gray-500'}>
+                        <span className={mod.completed ? 'text-green-700 dark:text-green-300 font-medium' : 'text-text-muted'}>
                           {mod.completed ? 'Completado' : `${percent}%`}
                         </span>
                       </div>
                       {/* Contenedor tipo "marca de agua" */}
-                      <div className="bg-gray-200 h-4 rounded-full overflow-hidden">
+                      <div className="bg-surface-strong h-4 rounded-full overflow-hidden">
                         {/* Capa de relleno dinámico que se oscurece al completar */}
                         <div
                           className={
@@ -315,7 +315,7 @@ const EducationPage: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="mt-6 text-xs text-gray-500">
+              <p className="mt-6 text-xs text-text-muted">
                 Nota: este progreso se guarda localmente por usuario. Para estadísticas globales, integraremos backend.
               </p>
             </CardContent>
@@ -324,13 +324,13 @@ const EducationPage: React.FC = () => {
       </div>
 
       {/* Learning Modules Section */}
-      <div className="py-16 bg-gray-50" id="modules">
+      <div className="py-16 bg-page" id="modules">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl font-bold text-text-primary mb-4">
               Módulos de Aprendizaje
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
               Contenido estructurado para convertirte en un experto en sostenibilidad
             </p>
           </div>
@@ -351,21 +351,21 @@ const EducationPage: React.FC = () => {
                         <CheckCircle className="h-6 w-6 text-green-500" />
                       )}
                     </div>
-                    <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-green-600 transition-colors">
+                    <CardTitle className="text-xl font-semibold text-text-primary group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
                       {module.title}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="flex-1 flex flex-col">
-                    <p className="text-gray-600 mb-4 line-clamp-3">
+                    <p className="text-text-secondary mb-4 line-clamp-3">
                       {module.description}
                     </p>
                     
-                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div className="flex items-center justify-between text-sm text-text-muted mb-4">
                       <span className="flex items-center">
                         <Play className="h-4 w-4 mr-1" />
                         {module.duration}
                       </span>
-                      <span className="bg-gray-100 px-2 py-1 rounded-full text-xs">
+                      <span className="bg-surface-hover px-2 py-1 rounded-full text-xs">
                         {module.level}
                       </span>
                     </div>
@@ -374,13 +374,13 @@ const EducationPage: React.FC = () => {
                       {module.topics.slice(0, 3).map((topic, index) => (
                         <span 
                           key={index}
-                          className="bg-green-50 text-green-700 px-2 py-1 rounded-full text-xs h-fit"
+                          className="bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 px-2 py-1 rounded-full text-xs h-fit"
                         >
                           {topic}
                         </span>
                       ))}
                       {module.topics.length > 3 && (
-                        <span className="text-gray-400 text-xs px-2 py-1 h-fit">
+                        <span className="text-text-subtle text-xs px-2 py-1 h-fit">
                           +{module.topics.length - 3} más
                         </span>
                       )}
@@ -406,28 +406,28 @@ const EducationPage: React.FC = () => {
       </div>
 
       {/* Achievement Section */}
-      <div className="py-16 bg-white">
+      <div className="py-16 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="flex justify-center mb-6">
-              <div className="bg-yellow-100 rounded-full p-4">
-                <Award className="h-12 w-12 text-yellow-600" />
+              <div className="bg-yellow-100 dark:bg-yellow-900/50 rounded-full p-4">
+                <Award className="h-12 w-12 text-yellow-600 dark:text-yellow-400" />
               </div>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl font-bold text-text-primary mb-4">
               Obtén tu Certificación
             </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+            <p className="text-lg text-text-secondary mb-8 max-w-2xl mx-auto">
               Completa todos los módulos y recibe tu certificado oficial en Sostenibilidad y Economía Circular
             </p>
-            <div className="bg-gray-100 rounded-lg p-6 max-w-md mx-auto">
-              <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="bg-surface-hover rounded-lg p-6 max-w-md mx-auto">
+              <div className="text-2xl font-bold text-text-primary mb-2">
                 {completedModules.length} / {modules.length}
               </div>
-              <div className="text-sm text-gray-600 mb-4">
+              <div className="text-sm text-text-secondary mb-4">
                 Módulos completados
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-surface-strong rounded-full h-2">
                 <div 
                   className="bg-green-600 h-2 rounded-full transition-all duration-300"
                   style={{ width: `${(completedModules.length / modules.length) * 100}%` }}

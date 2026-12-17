@@ -17,7 +17,7 @@ export const Button: React.FC<ButtonProps> = ({
   const baseClasses = 'inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background disabled:opacity-50 disabled:pointer-events-none';
   
   const variants = {
-    primary: 'bg-primary text-white hover:bg-primary-hover focus:ring-primary',
+    primary: 'bg-primary-solid text-white hover:bg-primary-solid-hover focus:ring-primary',
     secondary: 'bg-surface-muted text-text-primary hover:bg-surface-hover focus:ring-primary border border-card-border',
     outline: 'border border-card-border text-text-primary hover:bg-surface-hover hover:text-primary focus:ring-primary',
     ghost: 'text-text-secondary hover:text-primary hover:bg-primary-50 focus:ring-primary'

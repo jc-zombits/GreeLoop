@@ -17,7 +17,7 @@ export default function EditItem() {
 
   if (loading || loadingUser) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <Loading />
       </div>
     );
@@ -25,11 +25,11 @@ export default function EditItem() {
 
   if (!item || item.ownerId !== user?.id) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">No puedes editar este item</h2>
-          <p className="text-gray-600 mb-4">{error || 'El item pertenece a otra persona.'}</p>
+          <Package className="h-12 w-12 text-text-subtle mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-text-primary mb-2">No puedes editar este item</h2>
+          <p className="text-text-secondary mb-4">{error || 'El item pertenece a otra persona.'}</p>
           <Link href="/items">
             <Button>Volver a mis items</Button>
           </Link>
@@ -39,15 +39,15 @@ export default function EditItem() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <Link href={`/items/${id}`} className="inline-flex items-center text-green-600 hover:text-green-700 mb-4">
+          <Link href={`/items/${id}`} className="inline-flex items-center text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver al item
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Editar Item</h1>
-          <p className="mt-2 text-gray-600">Actualiza la información de tu item.</p>
+          <h1 className="text-3xl font-bold text-text-primary">Editar Item</h1>
+          <p className="mt-2 text-text-secondary">Actualiza la información de tu item.</p>
         </div>
         <ItemForm
           item={item}

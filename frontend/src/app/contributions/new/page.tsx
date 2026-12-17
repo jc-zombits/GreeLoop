@@ -175,38 +175,38 @@ export default function NewContributionPage() {
 
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando formulario...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 dark:border-green-500 mx-auto"></div>
+          <p className="mt-4 text-text-secondary">Cargando formulario...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <Link href="/contributions" className="inline-flex items-center text-green-600 hover:text-green-700 mb-4">
+          <Link href="/contributions" className="inline-flex items-center text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver a contribuciones
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Nueva Contribución</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-3xl font-bold text-text-primary">Nueva Contribución</h1>
+          <p className="text-text-secondary mt-2">
             Crea una nueva contribución para ayudar a la comunidad
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Información básica */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Información Básica</h2>
+          <div className="bg-surface rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold text-text-primary mb-6">Información Básica</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="title" className="block text-sm font-medium text-text-body mb-2">
                   Título de la contribución *
                 </label>
                 <Input
@@ -218,11 +218,11 @@ export default function NewContributionPage() {
                   placeholder="Ej: Donación de alimentos para familias necesitadas"
                   className={errors.title ? 'border-red-500' : ''}
                 />
-                {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
+                {errors.title && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.title}</p>}
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="description" className="block text-sm font-medium text-text-body mb-2">
                   Descripción *
                 </label>
                 <textarea
@@ -232,13 +232,13 @@ export default function NewContributionPage() {
                   value={form.description}
                   onChange={handleInputChange}
                   placeholder="Describe detalladamente qué estás donando, en qué condiciones se encuentra, y cualquier información relevante..."
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent ${errors.description ? 'border-red-500' : ''}`}
+                  className={`w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent ${errors.description ? 'border-red-500' : ''}`}
                 />
-                {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
+                {errors.description && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.description}</p>}
               </div>
 
               <div>
-                <label htmlFor="category_id" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="category_id" className="block text-sm font-medium text-text-body mb-2">
                   Categoría *
                 </label>
                 <select
@@ -246,20 +246,20 @@ export default function NewContributionPage() {
                   name="category_id"
                   value={form.category_id}
                   onChange={handleInputChange}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-600 placeholder-gray-500 ${errors.category_id ? 'border-red-500' : ''}`}
+                  className={`w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-secondary placeholder:text-text-muted ${errors.category_id ? 'border-red-500' : ''}`}
                 >
-                  <option value="" className="text-gray-500">Selecciona una categoría</option>
+                  <option value="" className="text-text-muted">Selecciona una categoría</option>
                   {categories.map(category => (
-                    <option key={category.id} value={category.id} className="text-gray-600">
+                    <option key={category.id} value={category.id} className="text-text-secondary">
                       {category.icon} {category.name}
                     </option>
                   ))}
                 </select>
-                {errors.category_id && <p className="text-red-500 text-sm mt-1">{errors.category_id}</p>}
+                {errors.category_id && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.category_id}</p>}
               </div>
 
               <div>
-                <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="destination" className="block text-sm font-medium text-text-body mb-2">
                   Destino/Beneficiario *
                 </label>
                 <Input
@@ -271,21 +271,21 @@ export default function NewContributionPage() {
                   placeholder="Ej: Fundación XYZ, Familias vulnerables, etc."
                   className={errors.destination ? 'border-red-500' : ''}
                 />
-                {errors.destination && <p className="text-red-500 text-sm mt-1">{errors.destination}</p>}
+                {errors.destination && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.destination}</p>}
               </div>
             </div>
           </div>
 
           {/* Detalles de la contribución */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <Package className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold text-text-primary mb-6 flex items-center">
+              <Package className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Detalles de la Contribución
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label htmlFor="quantity" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="quantity" className="block text-sm font-medium text-text-body mb-2">
                   Cantidad *
                 </label>
                 <Input
@@ -297,11 +297,11 @@ export default function NewContributionPage() {
                   onChange={handleInputChange}
                   className={errors.quantity ? 'border-red-500' : ''}
                 />
-                {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
+                {errors.quantity && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.quantity}</p>}
               </div>
 
               <div>
-                <label htmlFor="estimated_value" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="estimated_value" className="block text-sm font-medium text-text-body mb-2">
                   Valor estimado
                 </label>
                 <Input
@@ -314,11 +314,11 @@ export default function NewContributionPage() {
                   onChange={handleInputChange}
                   className={errors.estimated_value ? 'border-red-500' : ''}
                 />
-                {errors.estimated_value && <p className="text-red-500 text-sm mt-1">{errors.estimated_value}</p>}
+                {errors.estimated_value && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.estimated_value}</p>}
               </div>
 
               <div>
-                <label htmlFor="currency" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="currency" className="block text-sm font-medium text-text-body mb-2">
                   Moneda
                 </label>
                 <select
@@ -326,10 +326,10 @@ export default function NewContributionPage() {
                   name="currency"
                   value={form.currency}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-600 placeholder-gray-500"
+                  className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-secondary placeholder:text-text-muted"
                 >
                   {currencies.map(currency => (
-                    <option key={currency.value} value={currency.value} className="text-gray-600">
+                    <option key={currency.value} value={currency.value} className="text-text-secondary">
                       {currency.label}
                     </option>
                   ))}
@@ -339,19 +339,19 @@ export default function NewContributionPage() {
           </div>
 
           {/* Entrega */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <MapPin className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold text-text-primary mb-6 flex items-center">
+              <MapPin className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Método de Entrega
             </h2>
             
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+                <label className="block text-sm font-medium text-text-body mb-3">
                   ¿Cómo se realizará la entrega? *
                 </label>
                 <div className="space-y-2">
-                  <label className="flex items-center text-gray-600">
+                  <label className="flex items-center text-text-secondary">
                     <input
                       type="radio"
                       name="delivery_method"
@@ -362,7 +362,7 @@ export default function NewContributionPage() {
                     />
                     Recoger en nuestras instalaciones
                   </label>
-                  <label className="flex items-center text-gray-600">
+                  <label className="flex items-center text-text-secondary">
                     <input
                       type="radio"
                       name="delivery_method"
@@ -373,7 +373,7 @@ export default function NewContributionPage() {
                     />
                     Entrega a domicilio
                   </label>
-                  <label className="flex items-center text-gray-600">
+                  <label className="flex items-center text-text-secondary">
                     <input
                       type="radio"
                       name="delivery_method"
@@ -389,7 +389,7 @@ export default function NewContributionPage() {
 
               {(form.delivery_method === 'delivery' || form.delivery_method === 'both') && (
                 <div>
-                  <label htmlFor="delivery_address" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="delivery_address" className="block text-sm font-medium text-text-body mb-2">
                     Dirección de entrega {form.delivery_method === 'delivery' ? '*' : '(opcional)'}
                   </label>
                   <Input
@@ -401,12 +401,12 @@ export default function NewContributionPage() {
                     placeholder="Dirección completa donde se puede entregar"
                     className={errors.delivery_address ? 'border-red-500' : ''}
                   />
-                  {errors.delivery_address && <p className="text-red-500 text-sm mt-1">{errors.delivery_address}</p>}
+                  {errors.delivery_address && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.delivery_address}</p>}
                 </div>
               )}
 
               <div>
-                <label htmlFor="delivery_instructions" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="delivery_instructions" className="block text-sm font-medium text-text-body mb-2">
                   Instrucciones de entrega (opcional)
                 </label>
                 <textarea
@@ -416,22 +416,22 @@ export default function NewContributionPage() {
                   value={form.delivery_instructions}
                   onChange={handleInputChange}
                   placeholder="Instrucciones especiales, horarios de disponibilidad, contacto, etc."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-600 placeholder-gray-400"
+                  className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-secondary placeholder:text-text-subtle"
                 />
               </div>
             </div>
           </div>
 
           {/* Disponibilidad */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <Calendar className="h-5 w-5 mr-2 text-green-600" />
+          <div className="bg-surface rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold text-text-primary mb-6 flex items-center">
+              <Calendar className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
               Disponibilidad
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="available_from" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="available_from" className="block text-sm font-medium text-text-body mb-2">
                   Disponible desde *
                 </label>
                 <Input
@@ -443,11 +443,11 @@ export default function NewContributionPage() {
                   min={new Date().toISOString().split('T')[0]}
                   className={errors.available_from ? 'border-red-500' : ''}
                 />
-                {errors.available_from && <p className="text-red-500 text-sm mt-1">{errors.available_from}</p>}
+                {errors.available_from && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.available_from}</p>}
               </div>
 
               <div>
-                <label htmlFor="available_until" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="available_until" className="block text-sm font-medium text-text-body mb-2">
                   Disponible hasta (opcional)
                 </label>
                 <Input
@@ -462,7 +462,7 @@ export default function NewContributionPage() {
             </div>
 
             <div className="mt-6">
-              <label className="flex items-center text-gray-600">
+              <label className="flex items-center text-text-secondary">
                 <input
                   type="checkbox"
                   name="is_recurring"
@@ -476,7 +476,7 @@ export default function NewContributionPage() {
               
               {form.is_recurring && (
                 <div className="mt-4">
-                  <label htmlFor="recurrence_pattern" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="recurrence_pattern" className="block text-sm font-medium text-text-body mb-2">
                     Frecuencia de recurrencia
                   </label>
                   <select
@@ -484,10 +484,10 @@ export default function NewContributionPage() {
                     name="recurrence_pattern"
                     value={form.recurrence_pattern}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-600 placeholder-gray-500"
+                    className="w-full px-3 py-2 border border-input-border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-secondary placeholder:text-text-muted"
                   >
                     {recurrenceOptions.map(option => (
-                      <option key={option.value} value={option.value} className="text-gray-600">
+                      <option key={option.value} value={option.value} className="text-text-secondary">
                         {option.label}
                       </option>
                     ))}
@@ -499,8 +499,8 @@ export default function NewContributionPage() {
 
           {/* Error general */}
           {errors.general && (
-            <div className="bg-red-50 border border-red-200 rounded-md p-4">
-              <p className="text-red-600">{errors.general}</p>
+            <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-md p-4">
+              <p className="text-red-600 dark:text-red-400">{errors.general}</p>
             </div>
           )}
 

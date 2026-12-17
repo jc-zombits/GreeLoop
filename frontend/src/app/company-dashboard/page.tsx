@@ -13,10 +13,10 @@ import { Badge } from '@/components/ui/Badge';
 
 // Estadísticas específicas para empresas
 const companyStats = [
-  { name: 'Contribuciones Activas', value: '0', icon: Gift, change: '+0 esta semana', color: 'text-blue-600' },
-  { name: 'Beneficiarios Alcanzados', value: '0', icon: Users, change: '+0 este mes', color: 'text-green-600' },
-  { name: 'Impacto Social', value: '0', icon: Heart, change: 'personas ayudadas', color: 'text-red-600' },
-  { name: 'Visibilidad', value: '0', icon: TrendingUp, change: 'visualizaciones', color: 'text-purple-600' },
+  { name: 'Contribuciones Activas', value: '0', icon: Gift, change: '+0 esta semana', color: 'text-blue-600 dark:text-blue-400' },
+  { name: 'Beneficiarios Alcanzados', value: '0', icon: Users, change: '+0 este mes', color: 'text-green-600 dark:text-green-400' },
+  { name: 'Impacto Social', value: '0', icon: Heart, change: 'personas ayudadas', color: 'text-red-600 dark:text-red-400' },
+  { name: 'Visibilidad', value: '0', icon: TrendingUp, change: 'visualizaciones', color: 'text-purple-600 dark:text-purple-400' },
 ];
 
 interface RecentContribution {
@@ -90,10 +90,10 @@ export default function CompanyDashboard() {
 
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 dark:border-green-500 mx-auto"></div>
+          <p className="mt-4 text-text-secondary">Cargando dashboard...</p>
         </div>
       </div>
     );
@@ -102,7 +102,7 @@ export default function CompanyDashboard() {
   const companyName = user && isCompany(user) ? user.company_name : user?.username || 'Empresa';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {flashMessage && (
           <Toast
@@ -115,11 +115,11 @@ export default function CompanyDashboard() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <Building2 className="h-8 w-8 text-green-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Dashboard Empresarial</h1>
+            <Building2 className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <h1 className="text-3xl font-bold text-text-primary">Dashboard Empresarial</h1>
           </div>
-          <p className="text-gray-600">
-            Bienvenido de vuelta, <span className="font-semibold text-green-600">{companyName}</span>. 
+          <p className="text-text-secondary">
+            Bienvenido de vuelta, <span className="font-semibold text-green-600 dark:text-green-400">{companyName}</span>. 
             Gestiona tus contribuciones y mide tu impacto social.
           </p>
         </div>
@@ -154,9 +154,9 @@ export default function CompanyDashboard() {
 
         {/* Rewards Section */}
         <div className="mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-surface rounded-lg shadow p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Recompensas</h2>
+              <h2 className="text-lg font-semibold text-text-primary">Recompensas</h2>
               {rewards ? (
                 <Badge variant="success">{rewards.tier}</Badge>
               ) : (
@@ -164,13 +164,13 @@ export default function CompanyDashboard() {
               )}
             </div>
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <span className="text-sm text-gray-600">Puntos</span>
-                <span className="font-semibold text-gray-900">{rewards ? rewards.points : 0}</span>
+              <div className="flex items-center justify-between p-3 bg-surface-muted rounded-lg">
+                <span className="text-sm text-text-secondary">Puntos</span>
+                <span className="font-semibold text-text-primary">{rewards ? rewards.points : 0}</span>
               </div>
               <div>
-                <p className="text-sm text-gray-600 mb-2">Progreso al siguiente nivel</p>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <p className="text-sm text-text-secondary mb-2">Progreso al siguiente nivel</p>
+                <div className="w-full bg-surface-strong rounded-full h-2">
                   {(() => {
                     const tier = rewards?.tier || 'Bronce';
                     const points = rewards?.points || 0;
@@ -180,7 +180,7 @@ export default function CompanyDashboard() {
                     return <div className="bg-green-600 h-2 rounded-full" style={{ width: `${progress}%` }} />;
                   })()}
                 </div>
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-text-muted mt-1">
                   <span>Nivel actual</span>
                   <span>{rewards ? rewards.next_tier_at : 100} pts</span>
                 </div>
@@ -211,14 +211,14 @@ export default function CompanyDashboard() {
             const Icon = stat.icon;
             
             return (
-              <div key={stat.name} className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+              <div key={stat.name} className="bg-surface rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
                     <Icon className={`h-8 w-8 ${stat.color}`} />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">{stat.name}</p>
-                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="text-sm font-medium text-text-secondary">{stat.name}</p>
+                    <p className="text-2xl font-bold text-text-primary">{stat.value}</p>
                     <p className={`text-sm ${stat.color}`}>{stat.change}</p>
                   </div>
                 </div>
@@ -229,10 +229,10 @@ export default function CompanyDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Recent Contributions */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Gift className="h-5 w-5 text-green-600" />
+          <div className="bg-surface rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-border">
+              <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
+                <Gift className="h-5 w-5 text-green-600 dark:text-green-400" />
                 Contribuciones Recientes
               </h2>
             </div>
@@ -240,28 +240,28 @@ export default function CompanyDashboard() {
               {recentContributions.length > 0 ? (
                 <div className="space-y-4">
                   {recentContributions.map((contribution) => (
-                    <div key={contribution.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div key={contribution.id} className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-surface-muted transition-colors">
                       <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                          <Gift className="h-6 w-6 text-green-600" />
+                        <div className="w-12 h-12 bg-green-100 dark:bg-green-900/50 rounded-lg flex items-center justify-center">
+                          <Gift className="h-6 w-6 text-green-600 dark:text-green-400" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-gray-900">{contribution.title}</h3>
-                          <p className="text-sm text-gray-500">{contribution.category}</p>
-                          <p className="text-xs text-gray-400">{contribution.createdAt}</p>
+                          <h3 className="font-medium text-text-primary">{contribution.title}</h3>
+                          <p className="text-sm text-text-muted">{contribution.category}</p>
+                          <p className="text-xs text-text-subtle">{contribution.createdAt}</p>
                         </div>
                       </div>
                       <div className="text-right">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                           contribution.status === 'Activa' 
-                            ? 'bg-green-100 text-green-800'
+                            ? 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300'
                             : contribution.status === 'Completada'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-yellow-100 text-yellow-800'
+                            ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300'
+                            : 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300'
                         }`}>
                           {contribution.status}
                         </span>
-                        <div className="flex items-center mt-1 text-sm text-gray-500 gap-3">
+                        <div className="flex items-center mt-1 text-sm text-text-muted gap-3">
                           <div className="flex items-center">
                             <Eye className="h-4 w-4 mr-1" />
                             {contribution.views}
@@ -277,9 +277,9 @@ export default function CompanyDashboard() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Gift className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No hay contribuciones aún</h3>
-                  <p className="text-gray-500 mb-4">Comienza creando tu primera contribución para ayudar a la comunidad.</p>
+                  <Gift className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-text-primary mb-2">No hay contribuciones aún</h3>
+                  <p className="text-text-muted mb-4">Comienza creando tu primera contribución para ayudar a la comunidad.</p>
                   <Link href="/contributions/new">
                     <Button className="bg-green-600 hover:bg-green-700">
                       <Plus className="h-4 w-4 mr-2" />
@@ -302,10 +302,10 @@ export default function CompanyDashboard() {
           </div>
 
           {/* Contribution Requests */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Users className="h-5 w-5 text-blue-600" />
+          <div className="bg-surface rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-border">
+              <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
+                <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 Solicitudes Recientes
               </h2>
             </div>
@@ -313,12 +313,12 @@ export default function CompanyDashboard() {
               {contributionRequests.length > 0 ? (
                 <div className="space-y-4">
                   {contributionRequests.map((request) => (
-                    <div key={request.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div key={request.id} className="p-4 border border-border rounded-lg hover:bg-surface-muted transition-colors">
                       <div className="flex justify-between items-start">
                         <div className="flex-1">
-                          <h3 className="font-medium text-gray-900">{request.contributionTitle}</h3>
-                          <p className="text-sm text-gray-600">Solicitado por {request.requesterName}</p>
-                          <div className="flex items-center mt-1 text-xs text-gray-500 gap-4">
+                          <h3 className="font-medium text-text-primary">{request.contributionTitle}</h3>
+                          <p className="text-sm text-text-secondary">Solicitado por {request.requesterName}</p>
+                          <div className="flex items-center mt-1 text-xs text-text-muted gap-4">
                             <span>{request.requestDate}</span>
                             <div className="flex items-center">
                               <MapPin className="h-3 w-3 mr-1" />
@@ -328,10 +328,10 @@ export default function CompanyDashboard() {
                         </div>
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                           request.status === 'Pendiente'
-                            ? 'bg-yellow-100 text-yellow-800'
+                            ? 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300'
                             : request.status === 'Aprobada'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300'
+                            : 'bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300'
                         }`}>
                           {request.status}
                         </span>
@@ -341,9 +341,9 @@ export default function CompanyDashboard() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Users className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No hay solicitudes</h3>
-                  <p className="text-gray-500">Las solicitudes de contribuciones aparecerán aquí cuando las recibas.</p>
+                  <Users className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-text-primary mb-2">No hay solicitudes</h3>
+                  <p className="text-text-muted">Las solicitudes de contribuciones aparecerán aquí cuando las recibas.</p>
                 </div>
               )}
               
@@ -361,18 +361,18 @@ export default function CompanyDashboard() {
         </div>
 
         {/* Impact Summary */}
-        <div className="mt-8 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6">
+        <div className="mt-8 bg-gradient-to-r from-green-50 dark:from-green-950/50 to-blue-50 dark:to-blue-950/50 rounded-lg p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Resumen de Impacto Social</h3>
-              <p className="text-gray-600">
+              <h3 className="text-lg font-semibold text-text-primary mb-2">Resumen de Impacto Social</h3>
+              <p className="text-text-secondary">
                 Tu empresa está contribuyendo positivamente a la comunidad. 
                 Cada contribución cuenta para crear un mundo más sostenible.
               </p>
             </div>
             <div className="text-right">
-              <div className="text-3xl font-bold text-green-600">0</div>
-              <div className="text-sm text-gray-500">Personas impactadas</div>
+              <div className="text-3xl font-bold text-green-600 dark:text-green-400">0</div>
+              <div className="text-sm text-text-muted">Personas impactadas</div>
             </div>
           </div>
         </div>

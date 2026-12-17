@@ -80,13 +80,13 @@ export function ItemBrowser({ categoryId, categories }: ItemBrowserProps) {
   }, [query, categoryId, category, condition, sort, page]);
 
   const selectClass =
-    'px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900 bg-white';
+    'px-3 py-2 border border-input-border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-text-primary bg-input-bg';
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow p-6 mb-8 flex flex-col lg:flex-row lg:items-center gap-4">
+      <div className="bg-surface rounded-lg shadow p-6 mb-8 flex flex-col lg:flex-row lg:items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute z-10 left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+          <Search className="absolute z-10 left-3 top-1/2 -translate-y-1/2 text-text-subtle h-5 w-5" />
           <Input
             type="search"
             aria-label="Buscar items"
@@ -135,18 +135,18 @@ export function ItemBrowser({ categoryId, categories }: ItemBrowserProps) {
       </div>
 
       {error ? (
-        <p role="alert" className="text-center py-12 text-red-600">{error}</p>
+        <p role="alert" className="text-center py-12 text-red-600 dark:text-red-400">{error}</p>
       ) : loading && page === 1 ? (
         <Loading text="Cargando items..." />
       ) : items.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg shadow">
-          <Package className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">No se encontraron items</h3>
-          <p className="mt-1 text-sm text-gray-500">Prueba con otros filtros. Tus propios items están en &quot;Mis Items&quot;.</p>
+        <div className="text-center py-12 bg-surface rounded-lg shadow">
+          <Package className="mx-auto h-12 w-12 text-text-subtle" />
+          <h3 className="mt-2 text-sm font-medium text-text-primary">No se encontraron items</h3>
+          <p className="mt-1 text-sm text-text-muted">Prueba con otros filtros. Tus propios items están en &quot;Mis Items&quot;.</p>
         </div>
       ) : (
         <>
-          <p className="mb-4 text-gray-600">{total} {total === 1 ? 'item encontrado' : 'items encontrados'}</p>
+          <p className="mb-4 text-text-secondary">{total} {total === 1 ? 'item encontrado' : 'items encontrados'}</p>
           <div className={layout === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' : 'space-y-4'}>
             {items.map((item) => <ItemCard key={item.id} item={item} layout={layout} />)}
           </div>

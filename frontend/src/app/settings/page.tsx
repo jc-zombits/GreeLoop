@@ -94,17 +94,17 @@ export default function Settings() {
   const renderNotifications = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Métodos de Notificación</h3>
+        <h3 className="text-lg font-medium text-text-primary mb-4">Métodos de Notificación</h3>
         <div className="space-y-4">
           {[
             { key: 'email', label: 'Notificaciones por email', description: 'Recibe notificaciones importantes por correo electrónico' },
             { key: 'push', label: 'Notificaciones push', description: 'Notificaciones en tiempo real en tu dispositivo' },
             { key: 'sms', label: 'Notificaciones SMS', description: 'Mensajes de texto para eventos críticos' }
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div key={item.key} className="flex items-center justify-between p-4 border border-border rounded-lg">
               <div>
-                <p className="font-medium text-gray-900">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.description}</p>
+                <p className="font-medium text-text-primary">{item.label}</p>
+                <p className="text-sm text-text-muted">{item.description}</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -113,7 +113,7 @@ export default function Settings() {
                   onChange={(e) => handleSettingChange('notifications', item.key, e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                <div className="w-11 h-6 bg-surface-strong peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
               </label>
             </div>
           ))}
@@ -121,7 +121,7 @@ export default function Settings() {
       </div>
       
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Tipos de Notificación</h3>
+        <h3 className="text-lg font-medium text-text-primary mb-4">Tipos de Notificación</h3>
         <div className="space-y-4">
           {[
             { key: 'exchanges', label: 'Intercambios', description: 'Nuevas propuestas y actualizaciones de intercambios' },
@@ -129,10 +129,10 @@ export default function Settings() {
             { key: 'newsletter', label: 'Newsletter', description: 'Noticias y actualizaciones de GreenLoop' },
             { key: 'marketing', label: 'Marketing', description: 'Ofertas especiales y promociones' }
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div key={item.key} className="flex items-center justify-between p-4 border border-border rounded-lg">
               <div>
-                <p className="font-medium text-gray-900">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.description}</p>
+                <p className="font-medium text-text-primary">{item.label}</p>
+                <p className="text-sm text-text-muted">{item.description}</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -141,7 +141,7 @@ export default function Settings() {
                   onChange={(e) => handleSettingChange('notifications', item.key, e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                <div className="w-11 h-6 bg-surface-strong peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
               </label>
             </div>
           ))}
@@ -153,17 +153,17 @@ export default function Settings() {
   const renderPrivacy = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Visibilidad del Perfil</h3>
+        <h3 className="text-lg font-medium text-text-primary mb-4">Visibilidad del Perfil</h3>
         <div className="space-y-4">
           {[
             { key: 'profilePublic', label: 'Perfil público', description: 'Permite que otros usuarios vean tu perfil' },
             { key: 'showStats', label: 'Mostrar estadísticas', description: 'Muestra tus estadísticas de intercambios públicamente' },
             { key: 'showLocation', label: 'Mostrar ubicación exacta', description: 'Comparte tu ubicación precisa con otros usuarios' }
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div key={item.key} className="flex items-center justify-between p-4 border border-border rounded-lg">
               <div>
-                <p className="font-medium text-gray-900">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.description}</p>
+                <p className="font-medium text-text-primary">{item.label}</p>
+                <p className="text-sm text-text-muted">{item.description}</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -172,7 +172,7 @@ export default function Settings() {
                   onChange={(e) => handleSettingChange('privacy', item.key, e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                <div className="w-11 h-6 bg-surface-strong peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
               </label>
             </div>
           ))}
@@ -180,16 +180,16 @@ export default function Settings() {
       </div>
       
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Comunicación</h3>
+        <h3 className="text-lg font-medium text-text-primary mb-4">Comunicación</h3>
         <div className="space-y-4">
           {[
             { key: 'allowMessages', label: 'Permitir mensajes', description: 'Permite que otros usuarios te envíen mensajes' },
             { key: 'dataSharing', label: 'Compartir datos analíticos', description: 'Ayuda a mejorar GreenLoop compartiendo datos anónimos' }
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div key={item.key} className="flex items-center justify-between p-4 border border-border rounded-lg">
               <div>
-                <p className="font-medium text-gray-900">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.description}</p>
+                <p className="font-medium text-text-primary">{item.label}</p>
+                <p className="text-sm text-text-muted">{item.description}</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -198,7 +198,7 @@ export default function Settings() {
                   onChange={(e) => handleSettingChange('privacy', item.key, e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                <div className="w-11 h-6 bg-surface-strong peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
               </label>
             </div>
           ))}
@@ -211,11 +211,11 @@ export default function Settings() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Idioma</label>
+          <label className="block text-sm font-medium text-text-body mb-2">Idioma</label>
           <select
             value={settings.preferences.language}
             onChange={(e) => handleSettingChange('preferences', 'language', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
           >
             <option value="es">Español</option>
             <option value="en">English</option>
@@ -225,11 +225,11 @@ export default function Settings() {
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Tema</label>
+          <label className="block text-sm font-medium text-text-body mb-2">Tema</label>
           <select
             value={settings.preferences.theme}
             onChange={(e) => handleSettingChange('preferences', 'theme', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
           >
             <option value="light">Claro</option>
             <option value="dark">Oscuro</option>
@@ -246,17 +246,17 @@ export default function Settings() {
               handleSettingChange('preferences', 'verdosoDarkMode', e.target.checked);
               applyVerdosoDarkMode(e.target.checked);
             }}
-            className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
+            className="h-4 w-4 text-green-600 focus:ring-green-500 border-input-border rounded"
           />
-          <label htmlFor="verdosoDarkMode" className="text-sm text-gray-700">Modo verdoso oscuro (Admin)</label>
+          <label htmlFor="verdosoDarkMode" className="text-sm text-text-body">Modo verdoso oscuro (Admin)</label>
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Moneda</label>
+          <label className="block text-sm font-medium text-text-body mb-2">Moneda</label>
           <select
             value={settings.preferences.currency}
             onChange={(e) => handleSettingChange('preferences', 'currency', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
           >
             <option value="EUR">Euro (€)</option>
             <option value="USD">Dólar ($)</option>
@@ -265,11 +265,11 @@ export default function Settings() {
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Unidad de Distancia</label>
+          <label className="block text-sm font-medium text-text-body mb-2">Unidad de Distancia</label>
           <select
             value={settings.preferences.distance}
             onChange={(e) => handleSettingChange('preferences', 'distance', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
           >
             <option value="km">Kilómetros</option>
             <option value="mi">Millas</option>
@@ -277,10 +277,10 @@ export default function Settings() {
         </div>
       </div>
       
-      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+      <div className="flex items-center justify-between p-4 border border-border rounded-lg">
         <div>
-          <p className="font-medium text-gray-900">Guardado automático</p>
-          <p className="text-sm text-gray-500">Guarda automáticamente los cambios mientras escribes</p>
+          <p className="font-medium text-text-primary">Guardado automático</p>
+          <p className="text-sm text-text-muted">Guarda automáticamente los cambios mientras escribes</p>
         </div>
         <label className="relative inline-flex items-center cursor-pointer">
           <input
@@ -289,7 +289,7 @@ export default function Settings() {
             onChange={(e) => handleSettingChange('preferences', 'autoSave', e.target.checked)}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+          <div className="w-11 h-6 bg-surface-strong peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
         </label>
       </div>
     </div>
@@ -298,25 +298,25 @@ export default function Settings() {
   const renderData = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Gestión de Datos</h3>
+        <h3 className="text-lg font-medium text-text-primary mb-4">Gestión de Datos</h3>
         <div className="space-y-4">
-          <div className="p-4 border border-gray-200 rounded-lg">
+          <div className="p-4 border border-border rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <p className="font-medium text-gray-900">Descargar mis datos</p>
+              <p className="font-medium text-text-primary">Descargar mis datos</p>
               <Button variant="outline" size="sm">
                 Descargar
               </Button>
             </div>
-            <p className="text-sm text-gray-500">Descarga una copia de todos tus datos en formato JSON</p>
+            <p className="text-sm text-text-muted">Descarga una copia de todos tus datos en formato JSON</p>
           </div>
           
-          <div className="p-4 border border-gray-200 rounded-lg">
+          <div className="p-4 border border-border rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <p className="font-medium text-gray-900">Retención de datos</p>
+              <p className="font-medium text-text-primary">Retención de datos</p>
               <select
                 value={settings.data.dataRetention}
                 onChange={(e) => handleSettingChange('data', 'dataRetention', e.target.value)}
-                className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="px-3 py-1 border border-input-border rounded text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="1year">1 año</option>
                 <option value="2years">2 años</option>
@@ -324,21 +324,21 @@ export default function Settings() {
                 <option value="forever">Indefinido</option>
               </select>
             </div>
-            <p className="text-sm text-gray-500">Tiempo que mantenemos tus datos después de eliminar tu cuenta</p>
+            <p className="text-sm text-text-muted">Tiempo que mantenemos tus datos después de eliminar tu cuenta</p>
           </div>
         </div>
       </div>
       
-      <div className="border-t border-gray-200 pt-6">
-        <h3 className="text-lg font-medium text-red-600 mb-4">Zona de Peligro</h3>
-        <div className="p-4 border border-red-200 rounded-lg bg-red-50">
+      <div className="border-t border-border pt-6">
+        <h3 className="text-lg font-medium text-red-600 dark:text-red-400 mb-4">Zona de Peligro</h3>
+        <div className="p-4 border border-red-200 dark:border-red-800 rounded-lg bg-red-50 dark:bg-red-950/40">
           <div className="flex items-center justify-between mb-2">
-            <p className="font-medium text-red-900">Eliminar cuenta</p>
-            <Button variant="outline" size="sm" className="text-red-600 border-red-300 hover:bg-red-100">
+            <p className="font-medium text-red-900 dark:text-red-200">Eliminar cuenta</p>
+            <Button variant="outline" size="sm" className="text-red-600 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/50">
               Eliminar
             </Button>
           </div>
-          <p className="text-sm text-red-700">Esta acción no se puede deshacer. Se eliminarán permanentemente todos tus datos.</p>
+          <p className="text-sm text-red-700 dark:text-red-300">Esta acción no se puede deshacer. Se eliminarán permanentemente todos tus datos.</p>
         </div>
       </div>
     </div>
@@ -360,12 +360,12 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Configuración</h1>
-          <p className="mt-2 text-gray-600">
+          <h1 className="text-3xl font-bold text-text-primary">Configuración</h1>
+          <p className="mt-2 text-text-secondary">
             Personaliza tu experiencia en GreenLoop según tus preferencias.
           </p>
         </div>
@@ -382,14 +382,14 @@ export default function Settings() {
                     onClick={() => setActiveSection(section.id)}
                     className={`w-full flex items-center px-3 py-2 text-left rounded-lg transition-colors ${
                       activeSection === section.id
-                        ? 'bg-green-100 text-green-700 border border-green-200'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800'
+                        : 'text-text-secondary hover:bg-surface-hover'
                     }`}
                   >
                     <Icon className="h-5 w-5 mr-3" />
                     <div>
                       <p className="font-medium">{section.title}</p>
-                      <p className="text-xs text-gray-500">{section.description}</p>
+                      <p className="text-xs text-text-muted">{section.description}</p>
                     </div>
                   </button>
                 );
@@ -402,7 +402,7 @@ export default function Settings() {
                 <HelpCircle className="h-4 w-4 mr-2" />
                 Ayuda
               </Button>
-              <Button variant="outline" className="w-full justify-start text-red-600 border-red-300 hover:bg-red-50" size="sm">
+              <Button variant="outline" className="w-full justify-start text-red-600 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-950/40" size="sm">
                 <LogOut className="h-4 w-4 mr-2" />
                 Cerrar Sesión
               </Button>
@@ -425,8 +425,8 @@ export default function Settings() {
               </CardContent>
               {hasChanges && (
                 <div className="px-6 pb-6">
-                  <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <p className="text-sm text-blue-700">Tienes cambios sin guardar</p>
+                  <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <p className="text-sm text-blue-700 dark:text-blue-300">Tienes cambios sin guardar</p>
                     <Button onClick={handleSave} size="sm">
                       <Save className="h-4 w-4 mr-2" />
                       Guardar Cambios

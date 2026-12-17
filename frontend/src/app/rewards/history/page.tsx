@@ -45,10 +45,10 @@ export default function RewardsHistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">Historial de Redenciones</h1>
+          <h1 className="text-2xl font-bold text-text-primary">Historial de Redenciones</h1>
           <Link href="/dashboard">
             <Button variant="outline">Volver al Dashboard</Button>
           </Link>
@@ -60,22 +60,22 @@ export default function RewardsHistoryPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p className="text-sm text-gray-600">Cargando...</p>
+              <p className="text-sm text-text-secondary">Cargando...</p>
             ) : items.length === 0 ? (
-              <p className="text-sm text-gray-600">No hay redenciones registradas.</p>
+              <p className="text-sm text-text-secondary">No hay redenciones registradas.</p>
             ) : (
               <div className="space-y-3">
                 {items.map((r, idx) => {
                   const d = r.created_at ? new Date(r.created_at) : null;
                   const dateStr = d ? d.toLocaleString() : '';
                   return (
-                    <div key={idx} className="flex items-center justify-between border rounded-lg p-3">
-                      <div className="text-sm text-gray-700">
+                    <div key={idx} className="flex items-center justify-between border rounded-lg p-3 dark:border-border">
+                      <div className="text-sm text-text-body">
                         <span className="font-medium">{r.reward_name || 'Recompensa'}</span>
                         {r.category ? <span>{` · ${r.category}`}</span> : null}
                         {dateStr ? <span>{` · ${dateStr}`}</span> : null}
                       </div>
-                      <div className="text-sm font-semibold text-gray-900">-{r.points_cost} pts</div>
+                      <div className="text-sm font-semibold text-text-primary">-{r.points_cost} pts</div>
                     </div>
                   );
                 })}
@@ -85,7 +85,7 @@ export default function RewardsHistoryPage() {
           <CardFooter>
             <div className="flex items-center justify-between w-full">
               <Button variant="outline" size="sm" disabled={page <= 1} onClick={onPrev}>Anterior</Button>
-              <div className="text-sm text-gray-600">Página {page} de {totalPages}</div>
+              <div className="text-sm text-text-secondary">Página {page} de {totalPages}</div>
               <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={onNext}>Siguiente</Button>
             </div>
           </CardFooter>

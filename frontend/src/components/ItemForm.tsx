@@ -22,8 +22,8 @@ interface ItemFormProps {
 }
 
 const fieldClass = (error?: string) =>
-  `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 bg-white ${
-    error ? 'border-red-300' : 'border-gray-300'
+  `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-primary bg-surface ${
+    error ? 'border-red-300 dark:border-red-700' : 'border-border-muted'
   }`;
 
 export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormProps) {
@@ -112,8 +112,8 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8" noValidate>
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-6">Información Básica</h2>
+      <div className="bg-surface rounded-lg shadow p-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-6">Información Básica</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-2">
             <Input
@@ -128,7 +128,7 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
           </div>
 
           <div>
-            <label htmlFor="category_id" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="category_id" className="block text-sm font-medium text-text-body mb-1">
               Categoría *
             </label>
             <select
@@ -145,12 +145,12 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
               ))}
             </select>
             {(errors.category_id || categoriesError) && (
-              <p className="mt-1 text-sm text-red-600">{errors.category_id || categoriesError}</p>
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category_id || categoriesError}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="condition" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="condition" className="block text-sm font-medium text-text-body mb-1">
               Estado *
             </label>
             <select
@@ -165,11 +165,11 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
                 <option key={value} value={value}>{`${label} — ${description}`}</option>
               ))}
             </select>
-            {errors.condition && <p className="mt-1 text-sm text-red-600">{errors.condition}</p>}
+            {errors.condition && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.condition}</p>}
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="description" className="block text-sm font-medium text-text-body mb-1">
               Descripción *
             </label>
             <textarea
@@ -182,7 +182,7 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
               className={fieldClass(errors.description)}
               placeholder="Describe tu item, su estado, características especiales, etc."
             />
-            {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
+            {errors.description && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>}
           </div>
 
           <Input
@@ -208,18 +208,18 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-6">Imágenes</h2>
+      <div className="bg-surface rounded-lg shadow p-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-6">Imágenes</h2>
         {maxNewImages > 0 && (
           <label
             htmlFor="images"
-            className="block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50"
+            className="block border-2 border-dashed border-border-muted rounded-lg p-6 text-center cursor-pointer hover:bg-surface-muted"
           >
-            <Upload className="mx-auto h-12 w-12 text-gray-400" />
-            <span className="mt-2 block text-sm font-medium text-gray-900">
+            <Upload className="mx-auto h-12 w-12 text-text-subtle" />
+            <span className="mt-2 block text-sm font-medium text-text-primary">
               {currentImages.length ? `Agrega hasta ${maxNewImages} imágenes más` : `Sube hasta ${maxNewImages} imágenes`}
             </span>
-            <span className="mt-1 block text-sm text-gray-500">JPG, PNG o WebP, hasta 5 MB cada una</span>
+            <span className="mt-1 block text-sm text-text-muted">JPG, PNG o WebP, hasta 5 MB cada una</span>
             <input
               id="images"
               type="file"
@@ -230,7 +230,7 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
             />
           </label>
         )}
-        {errors.images && <p className="mt-2 text-sm text-red-600">{errors.images}</p>}
+        {errors.images && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{errors.images}</p>}
 
         {(currentImages.length > 0 || previews.length > 0) && (
           <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -263,7 +263,7 @@ export function ItemForm({ item, cancelHref, submitLabel, onSaved }: ItemFormPro
       </div>
 
       {errors.general && (
-        <p role="alert" className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-sm text-red-700 dark:text-red-300">
           {errors.general}
         </p>
       )}

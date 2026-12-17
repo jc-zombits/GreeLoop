@@ -73,7 +73,7 @@ const benefits = [
 
 const HowItWorksPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-green-600 to-green-700 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -97,10 +97,10 @@ const HowItWorksPage: React.FC = () => {
       {/* Steps Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl font-bold text-text-primary mb-4">
             4 pasos simples para intercambiar
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-lg text-text-secondary max-w-2xl mx-auto">
             Nuestro proceso está diseñado para ser intuitivo y seguro, 
             permitiéndote intercambiar con confianza.
           </p>
@@ -112,21 +112,21 @@ const HowItWorksPage: React.FC = () => {
             return (
               <Card key={index} className="relative">
                 <CardHeader className="text-center">
-                  <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                    <IconComponent className="h-8 w-8 text-green-600" />
+                  <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mb-4">
+                    <IconComponent className="h-8 w-8 text-green-600 dark:text-green-400" />
                   </div>
                   <div className="absolute -top-3 -left-3 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold">
                     {index + 1}
                   </div>
                   <CardTitle className="text-xl">{step.title}</CardTitle>
-                  <CardDescription className="text-gray-600">
+                  <CardDescription className="text-text-secondary">
                     {step.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2">
                     {step.details.map((detail, detailIndex) => (
-                      <li key={detailIndex} className="flex items-start text-sm text-gray-600">
+                      <li key={detailIndex} className="flex items-start text-sm text-text-secondary">
                         <span className="w-1.5 h-1.5 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
                         {detail}
                       </li>
@@ -140,13 +140,13 @@ const HowItWorksPage: React.FC = () => {
       </div>
 
       {/* Benefits Section */}
-      <div className="bg-white">
+      <div className="bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl font-bold text-text-primary mb-4">
               ¿Por qué elegir GreenLoop?
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
               Más que una plataforma de intercambio, somos una comunidad comprometida 
               con la sostenibilidad y la economía circular.
             </p>
@@ -157,13 +157,13 @@ const HowItWorksPage: React.FC = () => {
               const IconComponent = benefit.icon;
               return (
                 <div key={index} className="text-center">
-                  <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6">
-                    <IconComponent className="h-8 w-8 text-green-600" />
+                  <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mb-6">
+                    <IconComponent className="h-8 w-8 text-green-600 dark:text-green-400" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                  <h3 className="text-xl font-semibold text-text-primary mb-3">
                     {benefit.title}
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-text-secondary">
                     {benefit.description}
                   </p>
                 </div>
@@ -176,7 +176,7 @@ const HowItWorksPage: React.FC = () => {
       {/* FAQ Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl font-bold text-text-primary mb-4">
             Preguntas frecuentes
           </h2>
         </div>
@@ -187,7 +187,7 @@ const HowItWorksPage: React.FC = () => {
               <CardTitle className="text-lg">¿Es gratis usar GreenLoop?</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-text-secondary">
                 Sí, GreenLoop es completamente gratuito. Puedes publicar items, 
                 buscar, chatear e intercambiar sin ningún costo.
               </p>
@@ -199,7 +199,7 @@ const HowItWorksPage: React.FC = () => {
               <CardTitle className="text-lg">¿Cómo garantizan la seguridad?</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-text-secondary">
                 Tenemos un sistema de calificaciones, verificación de usuarios y 
                 recomendamos siempre realizar intercambios en lugares públicos y seguros.
               </p>
@@ -211,7 +211,7 @@ const HowItWorksPage: React.FC = () => {
               <CardTitle className="text-lg">¿Qué puedo intercambiar?</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-text-secondary">
                 Puedes intercambiar casi cualquier objeto: ropa, libros, electrónicos, 
                 deportes, hogar, y mucho más. Solo deben estar en buen estado.
               </p>
@@ -223,7 +223,7 @@ const HowItWorksPage: React.FC = () => {
               <CardTitle className="text-lg">¿Hay límite de intercambios?</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
+              <p className="text-text-secondary">
                 No hay límites. Puedes realizar tantos intercambios como quieras 
                 y mantener activos múltiples items al mismo tiempo.
               </p>

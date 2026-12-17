@@ -22,7 +22,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className }) => {
         <li className="inline-flex items-center">
           <Link
             href="/"
-            className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-green-600"
+            className="inline-flex items-center text-sm font-medium text-text-body hover:text-green-600 dark:hover:text-green-400"
           >
             <Home className="w-4 h-4 mr-2" />
             Inicio
@@ -33,16 +33,16 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className }) => {
         {items.map((item, index) => (
           <li key={index}>
             <div className="flex items-center">
-              <ChevronRight className="w-4 h-4 text-gray-400" />
+              <ChevronRight className="w-4 h-4 text-text-subtle" />
               {item.href && !item.current ? (
                 <Link
                   href={item.href}
-                  className="ml-1 text-sm font-medium text-gray-700 hover:text-green-600 md:ml-2"
+                  className="ml-1 text-sm font-medium text-text-body hover:text-green-600 dark:hover:text-green-400 md:ml-2"
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span className="ml-1 text-sm font-medium text-gray-500 md:ml-2">
+                <span className="ml-1 text-sm font-medium text-text-muted md:ml-2">
                   {item.label}
                 </span>
               )}

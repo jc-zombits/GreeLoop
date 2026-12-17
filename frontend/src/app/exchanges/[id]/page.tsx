@@ -26,31 +26,31 @@ function ItemPanel({ title, item, color }: { title: string; item: ApiExchangeIte
   const condition = ITEM_CONDITIONS.find((c) => c.value === item.condition)?.label ?? item.condition;
 
   return (
-    <section className="bg-white rounded-lg shadow-md overflow-hidden">
+    <section className="bg-surface rounded-lg shadow-md overflow-hidden">
       <h2 className={`${color} text-white p-4 text-lg font-semibold flex items-center`}>
         <Package className="h-5 w-5 mr-2" />
         {title}
       </h2>
       <div className="p-6">
         <ItemImage src={item.primary_image_url} alt={item.title} className="w-full h-48 rounded-lg mb-4" />
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">{item.title}</h3>
+        <h3 className="text-xl font-semibold text-text-primary mb-4">{item.title}</h3>
         <dl className="space-y-2">
           <div className="flex justify-between">
-            <dt className="text-gray-700">De:</dt>
+            <dt className="text-text-body">De:</dt>
             <dd>
-              <Link href={`/users/${item.owner_id}`} className="font-medium text-green-600 hover:text-green-700">
+              <Link href={`/users/${item.owner_id}`} className="font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300">
                 @{item.owner_username}
               </Link>
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-gray-700">Estado:</dt>
-            <dd className="font-medium text-gray-900">{condition}</dd>
+            <dt className="text-text-body">Estado:</dt>
+            <dd className="font-medium text-text-primary">{condition}</dd>
           </div>
           {value !== undefined && (
             <div className="flex justify-between">
-              <dt className="text-gray-700">Valor estimado:</dt>
-              <dd className="font-medium text-gray-900">${value.toLocaleString('es-CO')}</dd>
+              <dt className="text-text-body">Valor estimado:</dt>
+              <dd className="font-medium text-text-primary">${value.toLocaleString('es-CO')}</dd>
             </div>
           )}
         </dl>
@@ -102,7 +102,7 @@ function MeetingForm({ busy, onSubmit }: {
           onChange={(e) => setNotes(e.target.value)}
         />
       </div>
-      {error && <p role="alert" className="md:col-span-2 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="md:col-span-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
       <div className="md:col-span-2">
         <Button type="submit" disabled={busy}>Proponer encuentro</Button>
       </div>
@@ -131,9 +131,9 @@ export default function ExchangeDetailPage() {
 
   if (!exchange) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-600 mb-4">{error || 'Intercambio no encontrado'}</p>
+          <p className="text-red-600 dark:text-red-400 mb-4">{error || 'Intercambio no encontrado'}</p>
           <Link href="/exchanges">
             <Button>Volver a intercambios</Button>
           </Link>
@@ -193,39 +193,39 @@ export default function ExchangeDetailPage() {
   })();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
         <div className="flex items-center justify-between">
-          <Link href="/exchanges" className="flex items-center text-gray-600 hover:text-gray-800">
+          <Link href="/exchanges" className="flex items-center text-text-secondary hover:text-text-primary">
             <ArrowLeft className="h-5 w-5 mr-2" />
             Volver a intercambios
           </Link>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.className}`}>{status.label}</span>
         </div>
 
-        <section className="bg-white rounded-lg shadow-md p-6 space-y-6">
+        <section className="bg-surface rounded-lg shadow-md p-6 space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Intercambio con @{otherName}</h1>
-            <p className="flex items-center text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-text-primary">Intercambio con @{otherName}</h1>
+            <p className="flex items-center text-text-secondary mt-1">
               <Calendar className="h-4 w-4 mr-2" />
               Propuesto el {formatDate(exchange.created_at)}
             </p>
           </div>
 
-          <p className="text-gray-800" aria-live="polite">{nextStep}</p>
+          <p className="text-text-primary" aria-live="polite">{nextStep}</p>
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">{error}</p>
+            <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-sm text-red-700 dark:text-red-300">{error}</p>
           )}
 
           {exchange.meeting_date && (
-            <div className="bg-green-50 border-l-4 border-green-400 p-4">
-              <h2 className="font-medium text-green-900 mb-2">Encuentro</h2>
-              <p className="text-green-800 flex items-center">
+            <div className="bg-green-50 dark:bg-green-950/40 border-l-4 border-green-400 p-4">
+              <h2 className="font-medium text-green-900 dark:text-green-200 mb-2">Encuentro</h2>
+              <p className="text-green-800 dark:text-green-300 flex items-center">
                 <Calendar className="h-4 w-4 mr-2" />
                 {formatDate(exchange.meeting_date, true)}
               </p>
               {exchange.meeting_location && (
-                <p className="text-green-800 flex items-center mt-1">
+                <p className="text-green-800 dark:text-green-300 flex items-center mt-1">
                   <MapPin className="h-4 w-4 mr-2" />
                   {exchange.meeting_location}
                 </p>
@@ -294,7 +294,7 @@ export default function ExchangeDetailPage() {
             {exchange.can_cancel && !canAnswer && (
               <Button
                 variant="ghost"
-                className="text-red-600 hover:text-red-700"
+                className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                 disabled={busy}
                 onClick={() => {
                   const reason = askReason('¿Cancelar este intercambio?');
@@ -308,17 +308,17 @@ export default function ExchangeDetailPage() {
         </section>
 
         {(exchange.initial_message || cash) && (
-          <section className="bg-white rounded-lg shadow-md p-6 space-y-4">
+          <section className="bg-surface rounded-lg shadow-md p-6 space-y-4">
             {exchange.initial_message && (
               <div>
-                <h2 className="font-medium text-gray-900 mb-1">Mensaje de @{exchange.requester_item.owner_username}</h2>
-                <p className="text-gray-800 whitespace-pre-line">{exchange.initial_message}</p>
+                <h2 className="font-medium text-text-primary mb-1">Mensaje de @{exchange.requester_item.owner_username}</h2>
+                <p className="text-text-primary whitespace-pre-line">{exchange.initial_message}</p>
               </div>
             )}
             {cash ? (
               <div>
-                <h2 className="font-medium text-gray-900 mb-1">Diferencia en efectivo propuesta</h2>
-                <p className="text-gray-800">${cash.toLocaleString('es-CO')}</p>
+                <h2 className="font-medium text-text-primary mb-1">Diferencia en efectivo propuesta</h2>
+                <p className="text-text-primary">${cash.toLocaleString('es-CO')}</p>
               </div>
             ) : null}
           </section>

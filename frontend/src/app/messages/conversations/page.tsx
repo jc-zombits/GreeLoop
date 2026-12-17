@@ -72,24 +72,24 @@ export default function ConversationsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Cargando conversaciones...</p>
+          <MessageCircle className="h-12 w-12 text-text-subtle mx-auto mb-4" />
+          <p className="text-text-secondary">Cargando conversaciones...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-6">
+      <div className="bg-surface border-b border-border px-4 py-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Mensajes</h1>
-              <p className="text-gray-600 mt-1">
+              <h1 className="text-2xl font-bold text-text-primary">Mensajes</h1>
+              <p className="text-text-secondary mt-1">
                 {totalUnread > 0 ? `${totalUnread} mensajes sin leer` : 'Todas las conversaciones al día'}
               </p>
             </div>
@@ -105,16 +105,16 @@ export default function ConversationsPage() {
       </div>
 
       {/* Search */}
-      <div className="bg-white border-b border-gray-200 px-4 py-4">
+      <div className="bg-surface border-b border-border px-4 py-4">
         <div className="max-w-7xl mx-auto">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-subtle" />
             <input
               type="text"
               placeholder="Buscar conversaciones..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -122,14 +122,14 @@ export default function ConversationsPage() {
 
       {/* Conversations List */}
       <div className="max-w-7xl mx-auto px-4 py-6">
-        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
+        {error && <p role="alert" className="mb-4 text-red-600 dark:text-red-400">{error}</p>}
         {filteredConversations.length === 0 ? (
           <div className="text-center py-12">
-            <MessageCircle className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <MessageCircle className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-text-primary mb-2">
               {searchQuery ? 'No se encontraron conversaciones' : 'No tienes conversaciones aún'}
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-text-secondary mb-6">
               {searchQuery 
                 ? 'Intenta con otros términos de búsqueda'
                 : 'Inicia una conversación con otros usuarios de la comunidad'
@@ -153,14 +153,14 @@ export default function ConversationsPage() {
                 <Link
                   key={conversation.conversation_id}
                   href={`/messages/chat?user_id=${other.id}${exchange ? `&exchange_id=${exchange.id}` : ''}`}
-                  className="flex items-center gap-4 bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                  className="flex items-center gap-4 bg-surface rounded-lg border border-border p-4 hover:shadow-md transition-shadow"
                 >
                   <Avatar src={other.avatar} name={other.name || other.username} className="h-12 w-12" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-medium text-gray-900 truncate">
+                      <h3 className="text-sm font-medium text-text-primary truncate">
                         {other.name || other.username}
-                        <span className="ml-2 font-normal text-gray-500">@{other.username}</span>
+                        <span className="ml-2 font-normal text-text-muted">@{other.username}</span>
                       </h3>
                       <div className="flex items-center gap-2">
                         {conversation.unread_count > 0 && (
@@ -168,7 +168,7 @@ export default function ConversationsPage() {
                             {conversation.unread_count}
                           </span>
                         )}
-                        <span className="text-xs text-gray-500">{formatTime(conversation.updated_at)}</span>
+                        <span className="text-xs text-text-muted">{formatTime(conversation.updated_at)}</span>
                       </div>
                     </div>
                     {exchange && (
@@ -177,13 +177,13 @@ export default function ConversationsPage() {
                       </span>
                     )}
                     {last && (
-                      <p className="text-sm text-gray-700 truncate">
+                      <p className="text-sm text-text-body truncate">
                         {last.sender_id === user?.id ? 'Tú: ' : ''}
                         {last.content}
                       </p>
                     )}
                   </div>
-                  <ArrowRight className="h-5 w-5 text-gray-400" />
+                  <ArrowRight className="h-5 w-5 text-text-subtle" />
                 </Link>
               );
             })}
@@ -193,7 +193,7 @@ export default function ConversationsPage() {
 
       <Modal isOpen={showNewChatModal} onClose={() => setShowNewChatModal(false)} title="Nuevo chat">
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-subtle" />
           <input
             type="search"
             aria-label="Buscar usuario"
@@ -201,7 +201,7 @@ export default function ConversationsPage() {
             placeholder="Nombre o nombre de usuario..."
             value={searchUsers}
             onChange={(e) => setSearchUsers(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-input-border rounded-lg bg-input-bg text-text-primary focus:ring-2 focus:ring-green-500 focus:border-transparent"
           />
         </div>
         <div className="max-h-64 overflow-y-auto space-y-2">
@@ -210,19 +210,19 @@ export default function ConversationsPage() {
               key={found.id}
               type="button"
               onClick={() => router.push(`/messages/chat?user_id=${found.id}`)}
-              className="w-full flex items-center gap-3 p-3 text-left rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-3 p-3 text-left rounded-lg border border-border hover:bg-surface-muted transition-colors"
             >
               <Avatar src={found.avatar_url} name={found.full_name || found.username} />
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-gray-900 truncate">{found.full_name || found.username}</span>
-                <span className="block text-xs text-gray-500 truncate">@{found.username}</span>
+                <span className="block text-sm font-medium text-text-primary truncate">{found.full_name || found.username}</span>
+                <span className="block text-xs text-text-muted truncate">@{found.username}</span>
               </span>
             </button>
           ))}
           {foundUsers.length === 0 && (
             <div className="text-center py-8">
-              <Users className="h-12 w-12 text-gray-300 mx-auto mb-2" />
-              <p className="text-sm text-gray-500">
+              <Users className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
+              <p className="text-sm text-text-muted">
                 {searchingUsers
                   ? 'Buscando usuarios...'
                   : searchUsers.trim()

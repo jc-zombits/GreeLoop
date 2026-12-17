@@ -10,7 +10,7 @@ import api from '@/lib/api';
 import { errorMessage, formatDate, ITEM_STATUS_CLASSES } from '@/lib/mappers';
 import Link from 'next/link';
 
-const getStatusClass = (status: string) => ITEM_STATUS_CLASSES[status] ?? 'bg-gray-100 text-gray-800';
+const getStatusClass = (status: string) => ITEM_STATUS_CLASSES[status] ?? 'bg-surface-hover text-text-primary';
 
 export default function Items() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -39,10 +39,10 @@ export default function Items() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Error al cargar items</h2>
-          <p className="text-gray-600">{error}</p>
+          <h2 className="text-xl font-semibold text-text-primary mb-2">Error al cargar items</h2>
+          <p className="text-text-secondary">{error}</p>
           <Button className="mt-4" onClick={refetch}>Reintentar</Button>
         </div>
       </div>
@@ -57,13 +57,13 @@ export default function Items() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Mis Items</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="text-3xl font-bold text-text-primary">Mis Items</h1>
+            <p className="mt-2 text-text-secondary">
               Gestiona tus objetos disponibles para intercambio.
             </p>
           </div>
@@ -78,20 +78,20 @@ export default function Items() {
         {/* Filters */}
         <div className="mb-8 flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-subtle" />
             <input
               type="text"
               placeholder="Buscar items..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500"
+              className="w-full pl-10 pr-4 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-primary placeholder:text-text-muted"
             />
           </div>
           
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900"
+            className="px-4 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-text-primary"
           >
             <option value="Todos">Todos los estados</option>
             <option value="Disponible">Disponible</option>
@@ -122,16 +122,16 @@ export default function Items() {
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredItems.map((item) => (
-              <div key={item.id} className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+              <div key={item.id} className="bg-surface rounded-lg shadow hover:shadow-md transition-shadow">
                 <ItemImage src={item.images[0]} alt={item.name} className="h-48 w-full rounded-t-lg" />
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900 line-clamp-1">{item.name}</h3>
+                    <h3 className="text-lg font-semibold text-text-primary line-clamp-1">{item.name}</h3>
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusClass(item.status)}`}>
                       {item.status}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-sm text-gray-500 mb-4">
+                  <div className="flex justify-between items-center text-sm text-text-muted mb-4">
                     <span>{item.category || 'Sin categoría'}</span>
                     <div className="flex items-center">
                       <Eye className="h-4 w-4 mr-1" />
@@ -152,7 +152,7 @@ export default function Items() {
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="text-red-600 hover:text-red-700"
+                      className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                       onClick={() => handleDeleteItem(item.id)}
                       disabled={deletingId === item.id}
                     >
@@ -164,21 +164,21 @@ export default function Items() {
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow">
-            <div className="divide-y divide-gray-200">
+          <div className="bg-surface rounded-lg shadow">
+            <div className="divide-y divide-border">
               {filteredItems.map((item) => (
-                <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors">
+                <div key={item.id} className="p-6 hover:bg-surface-muted transition-colors">
                   <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <ItemImage src={item.images[0]} alt={item.name} className="h-16 w-16 rounded-lg" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3">
-                            <h3 className="text-lg font-semibold text-gray-900 truncate">{item.name}</h3>
+                            <h3 className="text-lg font-semibold text-text-primary truncate">{item.name}</h3>
                             <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusClass(item.status)}`}>
                               {item.status}
                             </span>
                           </div>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                        <div className="flex items-center gap-4 mt-2 text-sm text-text-muted">
                           <span>{item.category || 'Sin categoría'}</span>
                           <div className="flex items-center">
                             <Eye className="h-4 w-4 mr-1" />
@@ -202,7 +202,7 @@ export default function Items() {
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className="text-red-600 hover:text-red-700"
+                        className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                         onClick={() => handleDeleteItem(item.id)}
                         disabled={deletingId === item.id}
                       >
@@ -219,9 +219,9 @@ export default function Items() {
         {/* Empty State */}
         {filteredItems.length === 0 && (
           <div className="text-center py-12">
-            <Package className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No se encontraron items</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <Package className="mx-auto h-12 w-12 text-text-subtle" />
+            <h3 className="mt-2 text-sm font-medium text-text-primary">No se encontraron items</h3>
+            <p className="mt-1 text-sm text-text-muted">
               {searchTerm || statusFilter !== 'Todos' 
                 ? 'Intenta ajustar los filtros de búsqueda.'
                 : 'Comienza publicando tu primer item para intercambio.'

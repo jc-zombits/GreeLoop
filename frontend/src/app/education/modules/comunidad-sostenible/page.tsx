@@ -136,7 +136,7 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="bg-gradient-to-br from-pink-600 via-pink-700 to-purple-700 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Introducción</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc pl-5 space-y-2 text-gray-700">
+                <ul className="list-disc pl-5 space-y-2 text-text-body">
                   {objectives.map((o, i) => (
                     <li key={i}>{o}</li>
                   ))}
@@ -188,7 +188,7 @@ const Page: React.FC = () => {
                     allowFullScreen
                   ></iframe>
                 </div>
-                <p className="text-sm text-gray-600 mt-3">Recurso educativo en español sobre ODS 11.</p>
+                <p className="text-sm text-text-secondary mt-3">Recurso educativo en español sobre ODS 11.</p>
               </CardContent>
             </Card>
 
@@ -200,10 +200,10 @@ const Page: React.FC = () => {
                 <div className="space-y-6">
                   {quiz.map((q, i) => (
                     <div key={i}>
-                      <p className="font-medium text-gray-900 mb-2">{i + 1}. {q.question}</p>
+                      <p className="font-medium text-text-primary mb-2">{i + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {q.options.map((opt, j) => (
-                          <label key={j} className="flex items-center gap-2 text-gray-900 hover:bg-gray-50 rounded-md px-2 py-1">
+                          <label key={j} className="flex items-center gap-2 text-text-primary hover:bg-surface-muted rounded-md px-2 py-1">
                             <input
                               type="radio"
                               name={`q-${i}`}
@@ -211,17 +211,17 @@ const Page: React.FC = () => {
                               onChange={() => handleAnswer(i, j)}
                               className="accent-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-600"
                             />
-                            <span className="text-gray-900">{opt}</span>
+                            <span className="text-text-primary">{opt}</span>
                           </label>
                         ))}
                       </div>
                       {answers[i] !== -1 && (
-                        <p className={answers[i] === q.correctIndex ? 'text-green-700' : 'text-red-700'}>
+                        <p className={answers[i] === q.correctIndex ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
                           {answers[i] === q.correctIndex ? 'Correcto' : 'Incorrecto'}
                         </p>
                       )}
                       {answers[i] !== -1 && q.explanation && (
-                        <p className="text-sm text-gray-600 mt-1">{q.explanation}</p>
+                        <p className="text-sm text-text-secondary mt-1">{q.explanation}</p>
                       )}
                     </div>
                   ))}
@@ -229,7 +229,7 @@ const Page: React.FC = () => {
                 <div className="mt-6 flex items-center gap-3">
                   <Button onClick={calculateScore}>Calcular puntaje</Button>
                   {score !== null && (
-                    <span className="text-gray-700">Puntaje: {score}/{quiz.length}</span>
+                    <span className="text-text-body">Puntaje: {score}/{quiz.length}</span>
                   )}
                 </div>
               </CardContent>
@@ -242,9 +242,9 @@ const Page: React.FC = () => {
               <CardContent>
                 <div className="space-y-4">
                   {flashcards.map((fc, i) => (
-                    <details key={i} className="rounded-md border p-3">
-                      <summary className="cursor-pointer font-semibold text-gray-900">{fc.term}</summary>
-                      <p className="mt-2 text-gray-700">{fc.definition}</p>
+                    <details key={i} className="rounded-md border p-3 dark:border-border">
+                      <summary className="cursor-pointer font-semibold text-text-primary">{fc.term}</summary>
+                      <p className="mt-2 text-text-body">{fc.definition}</p>
                     </details>
                   ))}
                 </div>
@@ -258,10 +258,10 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2">Lecturas y recursos</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc pl-5 space-y-2 text-gray-700">
+                <ul className="list-disc pl-5 space-y-2 text-text-body">
                   {resources.map((r, i) => (
                     <li key={i}>
-                      <a href={r.url} target="_blank" rel="noreferrer" className="text-pink-700 hover:underline">{r.title}</a>
+                      <a href={r.url} target="_blank" rel="noreferrer" className="text-pink-700 dark:text-pink-300 hover:underline">{r.title}</a>
                     </li>
                   ))}
                 </ul>
@@ -273,22 +273,22 @@ const Page: React.FC = () => {
                 <CardTitle>Acciones prácticas</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2 text-gray-700">
+                <ul className="space-y-2 text-text-body">
                   <li>
                     Organiza jornadas de trueque y bancos de tiempo en tu barrio.
-                    <span className="block text-sm text-gray-600">Meta: 20 participantes, 100 objetos intercambiados por evento.</span>
+                    <span className="block text-sm text-text-secondary">Meta: 20 participantes, 100 objetos intercambiados por evento.</span>
                   </li>
                   <li>
                     Participa en huertos urbanos, compostaje y reciclaje comunitario.
-                    <span className="block text-sm text-gray-600">Indicadores: kg de residuos compostados/mes, voluntarios activos, parcelas en uso.</span>
+                    <span className="block text-sm text-text-secondary">Indicadores: kg de residuos compostados/mes, voluntarios activos, parcelas en uso.</span>
                   </li>
                   <li>
                     Apoya la movilidad sostenible: caminar, bicicleta y transporte público.
-                    <span className="block text-sm text-gray-600">Objetivo: +15% viajes en bici/mes, +10% uso de transporte público.</span>
+                    <span className="block text-sm text-text-secondary">Objetivo: +15% viajes en bici/mes, +10% uso de transporte público.</span>
                   </li>
                   <li>
                     Colabora con asociaciones locales en proyectos de inclusión y cuidado del entorno.
-                    <span className="block text-sm text-gray-600">Métrica: número de actividades inclusivas y participantes por trimestre.</span>
+                    <span className="block text-sm text-text-secondary">Métrica: número de actividades inclusivas y participantes por trimestre.</span>
                   </li>
                 </ul>
               </CardContent>

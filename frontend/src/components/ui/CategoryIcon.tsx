@@ -30,7 +30,7 @@ export function CategoryIcon({ icon, color }: CategoryIconProps) {
   const Icon = ICONS[icon ?? ''] ?? Package;
   return (
     <div
-      className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700"
+      className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300"
       style={isHex ? { backgroundColor: `${color}22`, color } : undefined}
     >
       {isEmoji ? <span className="text-2xl">{icon}</span> : <Icon className="h-6 w-6" />}

@@ -55,26 +55,26 @@ export const mapItemDetail = (raw: ApiItemDetail): Item => ({
 });
 
 export const ITEM_STATUS_CLASSES: Record<string, string> = {
-  Disponible: 'bg-green-100 text-green-800',
-  Reservado: 'bg-yellow-100 text-yellow-800',
-  Intercambiado: 'bg-gray-100 text-gray-800',
-  Inactivo: 'bg-red-100 text-red-800',
+  Disponible: 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300',
+  Reservado: 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300',
+  Intercambiado: 'bg-surface-hover text-text-primary',
+  Inactivo: 'bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300',
 };
 
 const EXCHANGE_STATUS: Record<ApiExchangeStatus, { label: string; className: string }> = {
-  pending: { label: 'Pendiente', className: 'bg-yellow-100 text-yellow-800' },
-  accepted: { label: 'Aceptado', className: 'bg-green-100 text-green-800' },
-  counter_offered: { label: 'Contraoferta', className: 'bg-yellow-100 text-yellow-800' },
-  confirmed: { label: 'Encuentro por confirmar', className: 'bg-blue-100 text-blue-800' },
-  in_progress: { label: 'En progreso', className: 'bg-blue-100 text-blue-800' },
-  completed: { label: 'Completado', className: 'bg-green-100 text-green-800' },
-  rejected: { label: 'Rechazado', className: 'bg-red-100 text-red-800' },
-  cancelled: { label: 'Cancelado', className: 'bg-red-100 text-red-800' },
-  disputed: { label: 'En disputa', className: 'bg-red-100 text-red-800' },
+  pending: { label: 'Pendiente', className: 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300' },
+  accepted: { label: 'Aceptado', className: 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300' },
+  counter_offered: { label: 'Contraoferta', className: 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300' },
+  confirmed: { label: 'Encuentro por confirmar', className: 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300' },
+  in_progress: { label: 'En progreso', className: 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300' },
+  completed: { label: 'Completado', className: 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300' },
+  rejected: { label: 'Rechazado', className: 'bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300' },
+  cancelled: { label: 'Cancelado', className: 'bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300' },
+  disputed: { label: 'En disputa', className: 'bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300' },
 };
 
 export const exchangeStatus = (status: string) =>
-  EXCHANGE_STATUS[status as ApiExchangeStatus] ?? { label: status, className: 'bg-gray-100 text-gray-800' };
+  EXCHANGE_STATUS[status as ApiExchangeStatus] ?? { label: status, className: 'bg-surface-hover text-text-primary' };
 
 export const errorMessage = (error: unknown, fallback: string): string =>
   error instanceof Error && error.message ? error.message : fallback;

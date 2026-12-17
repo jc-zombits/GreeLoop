@@ -127,7 +127,7 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center justify-between">
@@ -156,13 +156,13 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2"><Target className="h-5 w-5" /> Introducción</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-700 mb-4">
+                <p className="text-text-body mb-4">
                   El consumo responsable implica elegir productos y servicios considerando su utilidad real, su durabilidad, el origen de los materiales y su impacto ambiental y social. 
                   Impulsa prácticas como reparar, reutilizar, compartir y comprar de segunda mano para extender la vida útil y reducir residuos.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {objectives.map((obj, i) => (
-                    <span key={i} className="bg-purple-50 text-purple-700 px-3 py-1 rounded-full text-sm">{obj}</span>
+                    <span key={i} className="bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm">{obj}</span>
                   ))}
                 </div>
               </CardContent>
@@ -173,7 +173,7 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2">Video</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="aspect-video w-full rounded-lg overflow-hidden bg-gray-200">
+                <div className="aspect-video w-full rounded-lg overflow-hidden bg-surface-strong">
                   <iframe
                     className="w-full h-full"
                     src="https://www.youtube.com/embed/qtXuRvKNm3s"
@@ -183,7 +183,7 @@ const Page: React.FC = () => {
                     allowFullScreen
                   ></iframe>
                 </div>
-                <p className="text-sm text-gray-600 mt-3">Fuente: ONU y recursos educativos sobre ODS 12.</p>
+                <p className="text-sm text-text-secondary mt-3">Fuente: ONU y recursos educativos sobre ODS 12.</p>
               </CardContent>
             </Card>
 
@@ -195,10 +195,10 @@ const Page: React.FC = () => {
                 <div className="space-y-6">
                   {quiz.map((q, i) => (
                     <div key={i}>
-                      <p className="font-medium text-gray-900 mb-2">{i + 1}. {q.question}</p>
+                      <p className="font-medium text-text-primary mb-2">{i + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {q.options.map((opt, j) => (
-                          <label key={j} className="flex items-center gap-2 text-gray-900 hover:bg-gray-50 rounded-md px-2 py-1">
+                          <label key={j} className="flex items-center gap-2 text-text-primary hover:bg-surface-muted rounded-md px-2 py-1">
                             <input
                               type="radio"
                               name={`q-${i}`}
@@ -206,23 +206,23 @@ const Page: React.FC = () => {
                               onChange={() => handleAnswer(i, j)}
                               className="accent-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-600"
                             />
-                            <span className="text-gray-900">{opt}</span>
+                            <span className="text-text-primary">{opt}</span>
                           </label>
                         ))}
                       </div>
                       {answers[i] !== -1 && (
-                        <p className={answers[i] === q.correctIndex ? 'text-green-700' : 'text-red-700'}>
+                        <p className={answers[i] === q.correctIndex ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
                           {answers[i] === q.correctIndex ? 'Correcto' : 'Incorrecto'}
                         </p>
                       )}
                       {answers[i] !== -1 && q.explanation && (
-                        <p className="text-gray-600 text-sm mt-1">{q.explanation}</p>
+                        <p className="text-text-secondary text-sm mt-1">{q.explanation}</p>
                       )}
                     </div>
                   ))}
                   <Button onClick={checkQuiz} className="bg-purple-600 hover:bg-purple-700">Calcular puntaje</Button>
                   {score !== null && (
-                    <p className="text-gray-900 font-semibold">Tu puntaje: {score} / {quiz.length}</p>
+                    <p className="text-text-primary font-semibold">Tu puntaje: {score} / {quiz.length}</p>
                   )}
                 </div>
               </CardContent>
@@ -235,9 +235,9 @@ const Page: React.FC = () => {
               <CardContent>
                 <div className="space-y-3">
                   {flashcards.map((fc, i) => (
-                    <details key={i} className="bg-white rounded-lg border p-4">
-                      <summary className="cursor-pointer font-medium text-gray-900">{fc.term}</summary>
-                      <p className="mt-2 text-gray-700">{fc.definition}</p>
+                    <details key={i} className="bg-surface rounded-lg border p-4 dark:border-border">
+                      <summary className="cursor-pointer font-medium text-text-primary">{fc.term}</summary>
+                      <p className="mt-2 text-text-body">{fc.definition}</p>
                     </details>
                   ))}
                 </div>
@@ -251,10 +251,10 @@ const Page: React.FC = () => {
                 <CardTitle className="flex items-center gap-2">Lecturas y recursos</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc pl-5 space-y-2 text-gray-700">
+                <ul className="list-disc pl-5 space-y-2 text-text-body">
                   {resources.map((r, i) => (
                     <li key={i}>
-                      <a href={r.url} target="_blank" rel="noreferrer" className="text-purple-700 hover:underline">{r.title}</a>
+                      <a href={r.url} target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:underline">{r.title}</a>
                     </li>
                   ))}
                 </ul>
@@ -266,7 +266,7 @@ const Page: React.FC = () => {
                 <CardTitle>Acciones prácticas</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2 text-gray-700">
+                <ul className="space-y-2 text-text-body">
                   <li>Antes de comprar, espera 24 horas y reevalúa la necesidad.</li>
                   <li>Prioriza productos reparables, modulares y con garantías claras.</li>
                   <li>Compra de segunda mano o intercambia en tu comunidad.</li>
@@ -285,7 +285,7 @@ const Page: React.FC = () => {
                   <CheckCircle className="mr-2 h-4 w-4" /> Marcar módulo como completado
                 </Button>
                 {completed && (
-                  <p className="mt-2 text-green-700 flex items-center gap-2">
+                  <p className="mt-2 text-green-700 dark:text-green-300 flex items-center gap-2">
                     <BadgeCheck className="h-5 w-5" /> ¡Has completado este módulo!
                   </p>
                 )}

@@ -57,12 +57,12 @@ export default function RewardsRedeemPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Redimir Puntos</h1>
-            <p className="text-gray-600">Tus puntos: <span className="font-semibold">{points}</span> · Nivel: <span className="font-semibold">{tier}</span></p>
+            <h1 className="text-2xl font-bold text-text-primary">Redimir Puntos</h1>
+            <p className="text-text-secondary">Tus puntos: <span className="font-semibold">{points}</span> · Nivel: <span className="font-semibold">{tier}</span></p>
           </div>
           <Link href="/dashboard">
             <Button variant="outline">Volver al Dashboard</Button>
@@ -70,7 +70,7 @@ export default function RewardsRedeemPage() {
         </div>
 
         {message && (
-          <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+          <div className="mb-6 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/40 p-4 text-green-800 dark:text-green-300">
             {message}
           </div>
         )}
@@ -97,7 +97,7 @@ export default function RewardsRedeemPage() {
         ) : null}
 
         {catalog.length === 0 ? (
-          <div className="rounded-lg border border-gray-200 bg-white p-6 text-gray-600">
+          <div className="rounded-lg border border-border bg-surface p-6 text-text-secondary">
             No hay recompensas disponibles en este momento.
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {['Cupones', 'Descuentos', 'Productos', 'Servicios'].map((cat) => (
@@ -132,8 +132,8 @@ export default function RewardsRedeemPage() {
                       </div>
                     ) : null}
                     <div className="flex items-center justify-between">
-                      <div className="text-sm text-gray-600">Costo</div>
-                      <div className="text-lg font-semibold text-gray-900">{item.points_cost} pts</div>
+                      <div className="text-sm text-text-secondary">Costo</div>
+                      <div className="text-lg font-semibold text-text-primary">{item.points_cost} pts</div>
                     </div>
                   </CardContent>
                   <CardFooter>

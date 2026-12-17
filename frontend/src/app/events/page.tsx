@@ -172,17 +172,17 @@ const EventsPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-green-600 mx-auto mb-4" />
-          <p className="text-gray-600">Cargando eventos...</p>
+          <Loader2 className="h-12 w-12 animate-spin text-green-600 dark:text-green-400 mx-auto mb-4" />
+          <p className="text-text-secondary">Cargando eventos...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-green-600 via-blue-600 to-purple-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -222,13 +222,13 @@ const EventsPage: React.FC = () => {
       </div>
 
       {/* Filters Section */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-surface shadow-sm border-b dark:border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* Search */}
             <div className="lg:col-span-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-text-subtle h-4 w-4" />
                 <Input
                   type="text"
                   placeholder="Buscar eventos..."
@@ -244,7 +244,7 @@ const EventsPage: React.FC = () => {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-gray-900 font-medium appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-input-bg text-text-primary font-medium appearance-none cursor-pointer hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
                   backgroundPosition: 'right 0.5rem center',
@@ -253,7 +253,7 @@ const EventsPage: React.FC = () => {
                 }}
               >
                 {eventTypes.map(type => (
-                  <option key={type.value} value={type.value} className="bg-white text-gray-900 py-2">
+                  <option key={type.value} value={type.value} className="bg-surface text-text-primary py-2">
                     {type.label}
                   </option>
                 ))}
@@ -265,7 +265,7 @@ const EventsPage: React.FC = () => {
               <select
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-gray-900 font-medium appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-input-bg text-text-primary font-medium appearance-none cursor-pointer hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
                   backgroundPosition: 'right 0.5rem center',
@@ -273,9 +273,9 @@ const EventsPage: React.FC = () => {
                   backgroundSize: '1.5em 1.5em'
                 }}
               >
-                <option value="todos" className="bg-white text-gray-900 py-2">Todas las ubicaciones</option>
-                <option value="virtual" className="bg-white text-gray-900 py-2">Virtual</option>
-                <option value="presencial" className="bg-white text-gray-900 py-2">Presencial</option>
+                <option value="todos" className="bg-surface text-text-primary py-2">Todas las ubicaciones</option>
+                <option value="virtual" className="bg-surface text-text-primary py-2">Virtual</option>
+                <option value="presencial" className="bg-surface text-text-primary py-2">Presencial</option>
               </select>
             </div>
 
@@ -284,7 +284,7 @@ const EventsPage: React.FC = () => {
               <select
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-gray-900 font-medium appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-input-bg text-text-primary font-medium appearance-none cursor-pointer hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
                   backgroundPosition: 'right 0.5rem center',
@@ -292,9 +292,9 @@ const EventsPage: React.FC = () => {
                   backgroundSize: '1.5em 1.5em'
                 }}
               >
-                <option value="todos" className="bg-white text-gray-900 py-2">Todos los precios</option>
-                <option value="gratuito" className="bg-white text-gray-900 py-2">Gratuito</option>
-                <option value="pago" className="bg-white text-gray-900 py-2">De pago</option>
+                <option value="todos" className="bg-surface text-text-primary py-2">Todos los precios</option>
+                <option value="gratuito" className="bg-surface text-text-primary py-2">Gratuito</option>
+                <option value="pago" className="bg-surface text-text-primary py-2">De pago</option>
               </select>
             </div>
           </div>
@@ -304,18 +304,18 @@ const EventsPage: React.FC = () => {
       {/* Events Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">
+          <h2 className="text-2xl font-bold text-text-primary">
             Próximos Eventos ({filteredEvents.length})
           </h2>
         </div>
 
         {filteredEvents.length === 0 ? (
           <div className="text-center py-16">
-            <Calendar className="h-20 w-20 text-gray-300 mx-auto mb-6" />
-            <h3 className="text-xl font-medium text-gray-900 mb-3">
+            <Calendar className="h-20 w-20 text-gray-300 dark:text-gray-600 mx-auto mb-6" />
+            <h3 className="text-xl font-medium text-text-primary mb-3">
               {events.length === 0 ? 'No hay eventos disponibles' : 'No se encontraron eventos'}
             </h3>
-            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+            <p className="text-text-secondary mb-6 max-w-md mx-auto">
               {events.length === 0 
                 ? 'Sé el primero en crear un evento para la comunidad GreenLoop.' 
                 : 'Intenta ajustar los filtros para ver más resultados.'
@@ -346,45 +346,45 @@ const EventsPage: React.FC = () => {
                       </div>
                       <div className="text-right">
                         {event.rating && (
-                          <div className="flex items-center text-sm text-gray-600">
+                          <div className="flex items-center text-sm text-text-secondary">
                             <Star className="h-4 w-4 text-yellow-400 mr-1" />
                             {event.rating}
                           </div>
                         )}
-                        <div className="text-sm font-medium text-green-600 mt-1">
+                        <div className="text-sm font-medium text-green-600 dark:text-green-400 mt-1">
                           {formatPrice(event.price, event.isFree)}
                         </div>
                       </div>
                     </div>
-                    <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                    <CardTitle className="text-xl font-semibold text-text-primary group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors line-clamp-2">
                       {event.title}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="flex-1 flex flex-col">
-                    <p className="text-gray-600 mb-4 line-clamp-3 flex-1">
+                    <p className="text-text-secondary mb-4 line-clamp-3 flex-1">
                       {event.description}
                     </p>
                     
                     {/* Event Details */}
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center text-sm text-gray-600">
+                      <div className="flex items-center text-sm text-text-secondary">
                         <Calendar className="h-4 w-4 mr-2" />
                         {formatDate(event.date)} - {event.time}
                       </div>
-                      <div className="flex items-center text-sm text-gray-600">
+                      <div className="flex items-center text-sm text-text-secondary">
                         <MapPin className="h-4 w-4 mr-2" />
                         {event.location}
                         {event.isVirtual && (
-                          <span className="ml-2 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                          <span className="ml-2 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 px-2 py-1 rounded-full text-xs">
                             Virtual
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center text-sm text-gray-600">
+                      <div className="flex items-center text-sm text-text-secondary">
                         <Users className="h-4 w-4 mr-2" />
                         {event.registered}/{event.capacity} registrados
                         {isAlmostFull && (
-                          <span className="ml-2 bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">
+                          <span className="ml-2 bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300 px-2 py-1 rounded-full text-xs">
                             ¡Últimos cupos!
                           </span>
                         )}
@@ -396,7 +396,7 @@ const EventsPage: React.FC = () => {
                       {event.tags.slice(0, 3).map((tag, index) => (
                         <span 
                           key={index}
-                          className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs"
+                          className="bg-surface-hover text-text-body px-2 py-1 rounded-full text-xs"
                         >
                           {tag}
                         </span>

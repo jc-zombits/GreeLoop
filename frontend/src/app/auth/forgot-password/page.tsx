@@ -33,17 +33,17 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 dark:from-green-950/50 to-blue-50 dark:to-blue-950/50 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-green-600">GreenLoop</h1>
-          <h2 className="mt-6 text-2xl font-extrabold text-gray-900">Recupera tu contraseña</h2>
-          <p className="mt-2 text-sm text-gray-600">Te enviaremos un enlace a tu correo</p>
+          <h1 className="text-3xl font-bold text-green-600 dark:text-green-400">GreenLoop</h1>
+          <h2 className="mt-6 text-2xl font-extrabold text-text-primary">Recupera tu contraseña</h2>
+          <p className="mt-2 text-sm text-text-secondary">Te enviaremos un enlace a tu correo</p>
         </div>
-        <div className="bg-white rounded-lg shadow-lg p-8">
+        <div className="bg-surface rounded-lg shadow-lg p-8">
           {sent ? (
             <div className="space-y-6">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-text-body">
                 Si el correo existe, te enviamos un enlace para restablecer tu contraseña.
               </p>
               <Button className="w-full" onClick={() => router.push('/auth?mode=login')}>Volver a iniciar sesión</Button>

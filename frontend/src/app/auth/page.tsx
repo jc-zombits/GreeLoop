@@ -249,7 +249,7 @@ function AuthContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 dark:from-green-950/50 to-blue-50 dark:to-blue-950/50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       {/* Modal de Error */}
       <ErrorModal
         isOpen={showErrorModal}
@@ -261,12 +261,12 @@ function AuthContent() {
         {/* Header */}
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <h1 className="text-3xl font-bold text-green-600">GreenLoop</h1>
+            <h1 className="text-3xl font-bold text-green-600 dark:text-green-400">GreenLoop</h1>
           </Link>
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-3xl font-extrabold text-text-primary">
             {mode === 'login' ? 'Inicia sesión' : 'Crea tu cuenta'}
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-text-secondary">
             {mode === 'login' 
               ? 'Accede a tu cuenta para continuar intercambiando'
               : 'Únete a la comunidad de intercambio sostenible'
@@ -280,8 +280,8 @@ function AuthContent() {
             type="button"
             onClick={() => handleUserTypeChange('user')}
             className={`flex items-center px-4 py-2 rounded-lg ${userType === 'user' 
-              ? 'bg-green-100 text-green-700 border border-green-300' 
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700' 
+              : 'bg-surface-hover text-text-secondary hover:bg-surface-strong'}`}
           >
             <User className="h-5 w-5 mr-2" />
             <span>Usuario</span>
@@ -290,8 +290,8 @@ function AuthContent() {
             type="button"
             onClick={() => handleUserTypeChange('company')}
             className={`flex items-center px-4 py-2 rounded-lg ${userType === 'company' 
-              ? 'bg-green-100 text-green-700 border border-green-300' 
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700' 
+              : 'bg-surface-hover text-text-secondary hover:bg-surface-strong'}`}
           >
             <Building2 className="h-5 w-5 mr-2" />
             <span>Empresa</span>
@@ -299,10 +299,10 @@ function AuthContent() {
         </div>
 
         {/* Auth Form */}
-        <div className="bg-white rounded-lg shadow-lg p-8">
+        <div className="bg-surface rounded-lg shadow-lg p-8">
           {errors.general && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-600">{errors.general}</p>
+            <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg">
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.general}</p>
             </div>
           )}
 
@@ -333,7 +333,7 @@ function AuthContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-8 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-8 text-text-subtle hover:text-text-secondary"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -343,13 +343,13 @@ function AuthContent() {
                 <label className="flex items-center">
                   <input
                     type="checkbox"
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="rounded border-input-border text-green-600 focus:ring-green-500"
                   />
-                  <span className="ml-2 text-sm text-gray-600">Recordarme</span>
+                  <span className="ml-2 text-sm text-text-secondary">Recordarme</span>
                 </label>
                 <Link
                   href="/auth/forgot-password"
-                  className="text-sm text-green-600 hover:text-green-700"
+                  className="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300"
                 >
                   ¿Olvidaste tu contraseña?
                 </Link>
@@ -436,26 +436,26 @@ function AuthContent() {
                       name="company_size"
                       value={registerForm.company_size}
                       onChange={handleRegisterChange}
-                      className="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 text-gray-600 placeholder-gray-500"
+                      className="px-3 py-2 border border-input-border rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 text-text-secondary placeholder:text-text-muted"
                     >
-                      <option value="" className="text-gray-500">Tamaño de empresa</option>
-                      <option value="Pequeña" className="text-gray-600">Pequeña (1-49 empleados)</option>
-                      <option value="Mediana" className="text-gray-600">Mediana (50-249 empleados)</option>
-                      <option value="Grande" className="text-gray-600">Grande (250+ empleados)</option>
+                      <option value="" className="text-text-muted">Tamaño de empresa</option>
+                      <option value="Pequeña" className="text-text-secondary">Pequeña (1-49 empleados)</option>
+                      <option value="Mediana" className="text-text-secondary">Mediana (50-249 empleados)</option>
+                      <option value="Grande" className="text-text-secondary">Grande (250+ empleados)</option>
                     </select>
                     
                     <select
                     name="collaboration_type"
                     value={registerForm.collaboration_type || ''}
                     onChange={handleRegisterChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors text-gray-600 placeholder-gray-500"
+                    className="w-full px-3 py-2 border border-input-border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors text-text-secondary placeholder:text-text-muted"
                   >
-                    <option value="" className="text-gray-500">Tipo de colaboración</option>
-                    <option value="sponsor" className="text-gray-600">Patrocinador</option>
-                    <option value="developer" className="text-gray-600">Desarrollador</option>
-                    <option value="collector" className="text-gray-600">Recolector</option>
-                    <option value="exchange" className="text-gray-600">Intercambio</option>
-                    <option value="other" className="text-gray-600">Otro</option>
+                    <option value="" className="text-text-muted">Tipo de colaboración</option>
+                    <option value="sponsor" className="text-text-secondary">Patrocinador</option>
+                    <option value="developer" className="text-text-secondary">Desarrollador</option>
+                    <option value="collector" className="text-text-secondary">Recolector</option>
+                    <option value="exchange" className="text-text-secondary">Intercambio</option>
+                    <option value="other" className="text-text-secondary">Otro</option>
                   </select>
                   </div>
                 </>
@@ -526,7 +526,7 @@ function AuthContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-8 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-8 text-text-subtle hover:text-text-secondary"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -550,17 +550,17 @@ function AuthContent() {
                     name="accept_terms"
                     checked={registerForm.accept_terms}
                     onChange={handleRegisterChange}
-                    className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="mt-1 rounded border-input-border text-green-600 focus:ring-green-500"
                   />
-                  <span className="ml-2 text-sm text-gray-600">
+                  <span className="ml-2 text-sm text-text-secondary">
                     Acepto los{' '}
-                    <button type="button" className="text-green-600 hover:text-green-700">
+                    <button type="button" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300">
                       términos y condiciones
                     </button>
                   </span>
                 </div>
                 {errors.accept_terms && (
-                  <p className="text-red-500 text-xs">{errors.accept_terms}</p>
+                  <p className="text-red-500 dark:text-red-400 text-xs">{errors.accept_terms}</p>
                 )}
                 
                 <div className="flex items-start">
@@ -569,17 +569,17 @@ function AuthContent() {
                     name="accept_privacy"
                     checked={registerForm.accept_privacy}
                     onChange={handleRegisterChange}
-                    className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="mt-1 rounded border-input-border text-green-600 focus:ring-green-500"
                   />
-                  <span className="ml-2 text-sm text-gray-600">
+                  <span className="ml-2 text-sm text-text-secondary">
                     Acepto la{' '}
-                    <button type="button" className="text-green-600 hover:text-green-700">
+                    <button type="button" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300">
                       política de privacidad
                     </button>
                   </span>
                 </div>
                 {errors.accept_privacy && (
-                  <p className="text-red-500 text-xs">{errors.accept_privacy}</p>
+                  <p className="text-red-500 dark:text-red-400 text-xs">{errors.accept_privacy}</p>
                 )}
               </div>
               
@@ -595,7 +595,7 @@ function AuthContent() {
 
           {/* Switch Mode */}
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-text-secondary">
               {mode === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}
               {' '}
               <button
@@ -604,7 +604,7 @@ function AuthContent() {
                   setMode(mode === 'login' ? 'register' : 'login');
                   setErrors({});
                 }}
-                className="font-medium text-green-600 hover:text-green-700"
+                className="font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300"
               >
                 {mode === 'login' ? 'Regístrate aquí' : 'Inicia sesión'}
               </button>
@@ -615,10 +615,10 @@ function AuthContent() {
           <div className="mt-6">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
+                <div className="w-full border-t border-border-muted" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">O continúa con</span>
+                <span className="px-2 bg-surface text-text-muted">O continúa con</span>
               </div>
             </div>
             

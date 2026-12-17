@@ -35,10 +35,10 @@ export default function ItemDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Cargando item...</p>
+          <Package className="h-12 w-12 text-text-subtle mx-auto mb-4" />
+          <p className="text-text-secondary">Cargando item...</p>
         </div>
       </div>
     );
@@ -46,11 +46,11 @@ export default function ItemDetail() {
 
   if (!item) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Item no encontrado</h2>
-          <p className="text-gray-600 mb-4">El item que buscas no existe o ha sido eliminado.</p>
+          <Package className="h-12 w-12 text-text-subtle mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-text-primary mb-2">Item no encontrado</h2>
+          <p className="text-text-secondary mb-4">El item que buscas no existe o ha sido eliminado.</p>
           <Link href="/explore">
             <Button>Explorar items</Button>
           </Link>
@@ -60,21 +60,21 @@ export default function ItemDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
           <Link
             href={isOwner ? '/items' : '/explore'}
-            className="inline-flex items-center text-green-600 hover:text-green-700 mb-4"
+            className="inline-flex items-center text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             {isOwner ? 'Volver a mis items' : 'Volver a explorar'}
           </Link>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{item.name}</h1>
-              <div className="flex items-center text-gray-700 mt-2">
+              <h1 className="text-3xl font-bold text-text-primary">{item.name}</h1>
+              <div className="flex items-center text-text-body mt-2">
                 <Calendar className="h-4 w-4 mr-2" />
                 Publicado el {formatDate(item.createdAt)}
               </div>
@@ -90,7 +90,7 @@ export default function ItemDetail() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-red-600 hover:text-red-700"
+                  className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                   onClick={handleDelete}
                   disabled={deleting}
                 >
@@ -106,7 +106,7 @@ export default function ItemDetail() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Images */}
-            <div className="bg-white rounded-lg shadow overflow-hidden">
+            <div className="bg-surface rounded-lg shadow overflow-hidden">
               <ItemImage src={item.images[selectedImage]} alt={item.name} className="h-96 w-full" />
               {item.images.length > 1 && (
                 <div className="flex gap-2 p-4 overflow-x-auto">
@@ -126,20 +126,20 @@ export default function ItemDetail() {
             </div>
 
             {/* Description */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Descripción</h2>
-              <p className="text-gray-800 leading-relaxed whitespace-pre-line">{item.description}</p>
+            <div className="bg-surface rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold text-text-primary mb-4">Descripción</h2>
+              <p className="text-text-primary leading-relaxed whitespace-pre-line">{item.description}</p>
             </div>
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Item Info */}
-            <div className="bg-white rounded-lg shadow p-6">
+            <div className="bg-surface rounded-lg shadow p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Información del Item</h3>
+                <h3 className="text-lg font-semibold text-text-primary">Información del Item</h3>
                 <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
-                  ITEM_STATUS_CLASSES[item.status] ?? 'bg-gray-100 text-gray-800'
+                  ITEM_STATUS_CLASSES[item.status] ?? 'bg-surface-hover text-text-primary'
                 }`}>
                   {item.status}
                 </span>
@@ -147,31 +147,31 @@ export default function ItemDetail() {
               
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-700">Categoría:</span>
-                  <span className="font-medium text-gray-900">{item.category}</span>
+                  <span className="text-text-body">Categoría:</span>
+                  <span className="font-medium text-text-primary">{item.category}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-700">Condición:</span>
-                  <span className="font-medium text-gray-900">{item.condition}</span>
+                  <span className="text-text-body">Condición:</span>
+                  <span className="font-medium text-text-primary">{item.condition}</span>
                 </div>
                 {item.estimatedValue !== undefined && (
                   <div className="flex justify-between">
-                    <span className="text-gray-700">Valor estimado:</span>
-                    <span className="font-medium text-gray-900">${item.estimatedValue.toLocaleString('es-CO')}</span>
+                    <span className="text-text-body">Valor estimado:</span>
+                    <span className="font-medium text-text-primary">${item.estimatedValue.toLocaleString('es-CO')}</span>
                   </div>
                 )}
                 {item.location && (
                   <div className="flex justify-between">
-                    <span className="text-gray-700">Ubicación:</span>
-                    <span className="flex items-center font-medium text-gray-900">
+                    <span className="text-text-body">Ubicación:</span>
+                    <span className="flex items-center font-medium text-text-primary">
                       <MapPin className="h-4 w-4 mr-1" />
                       {item.location}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-gray-700">Vistas:</span>
-                  <div className="flex items-center text-gray-900">
+                  <span className="text-text-body">Vistas:</span>
+                  <div className="flex items-center text-text-primary">
                     <Eye className="h-4 w-4 mr-1" />
                     {item.views}
                   </div>
@@ -180,15 +180,15 @@ export default function ItemDetail() {
             </div>
 
             {/* Owner Info */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Propietario</h3>
+            <div className="bg-surface rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold text-text-primary mb-4">Propietario</h3>
               <div className="space-y-3">
-                <Link href={`/users/${item.ownerId}`} className="font-medium text-green-600 hover:text-green-700">
+                <Link href={`/users/${item.ownerId}`} className="font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300">
                   @{item.owner.username}
                 </Link>
                 <div>
-                  <span className="text-gray-700">Calificación:</span>
-                  <span className="ml-2 font-medium text-gray-900">
+                  <span className="text-text-body">Calificación:</span>
+                  <span className="ml-2 font-medium text-text-primary">
                     {item.owner.reputation_score ? `${item.owner.reputation_score.toFixed(1)}/5.0` : 'Sin calificaciones'}
                   </span>
                 </div>
@@ -197,8 +197,8 @@ export default function ItemDetail() {
 
             {/* Actions */}
             {!isOwner && userType !== 'company' && (
-              <div className="bg-white rounded-lg shadow-md p-6 border border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900 mb-6">Acciones</h3>
+              <div className="bg-surface rounded-lg shadow-md p-6 border border-border">
+                <h3 className="text-lg font-semibold text-text-primary mb-6">Acciones</h3>
                 <div className="space-y-4">
                   <Link href={`/messages/chat?user_id=${item.ownerId}`} className="block">
                     <Button className="w-full h-12 text-base font-medium shadow-sm hover:shadow-md transition-all duration-200">
@@ -207,7 +207,7 @@ export default function ItemDetail() {
                     </Button>
                   </Link>
                   <Link href={`/exchanges/new?item_id=${item.id}`} className="block">
-                    <Button variant="outline" className="w-full h-12 text-base font-medium border-2 hover:bg-gray-50 transition-all duration-200">
+                    <Button variant="outline" className="w-full h-12 text-base font-medium border-2 hover:bg-surface-muted transition-all duration-200 dark:border-border">
                       <ArrowRightLeft className="h-5 w-5 mr-3" />
                       Proponer intercambio
                     </Button>

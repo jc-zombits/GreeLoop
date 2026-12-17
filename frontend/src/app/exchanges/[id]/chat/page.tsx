@@ -26,7 +26,7 @@ export default function ExchangeChatPage() {
   }, [id, user, loading, router]);
 
   return error ? (
-    <p role="alert" className="py-24 text-center text-red-600">{error}</p>
+    <p role="alert" className="py-24 text-center text-red-600 dark:text-red-400">{error}</p>
   ) : (
     <Loading fullScreen text="Abriendo chat..." />
   );
