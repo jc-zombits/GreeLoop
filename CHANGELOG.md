@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5.3 (2026-12-17)
+
+### Seguridad
+- `npm audit` completo queda sin vulnerabilidades (antes 12 en herramientas de desarrollo: 4 críticas, 5 altas y 3 moderadas). `npm audit --omit=dev` sigue a cero.
+- `vitest` pasa de 3.2.7 a 5.1.2, que ya no usa `tinypool`. No hizo falta cambiar las pruebas ni `vitest.config.mts`.
+- `@types/node` pasa de la versión 20 a la 22, que es la mínima que admite vitest 5 y la misma versión mayor de Node del CI.
+- `tailwindcss` y `@tailwindcss/postcss` pasan de 4.1.11 a 4.3.5 (dentro del rango `^4`), que ya no depende de `tar`. El CSS generado es equivalente.
+- Actualizadas las dependencias indirectas con avisos: `cross-spawn`, `flatted`, `minimatch`, `picomatch`, `ajv`, `js-yaml`, `brace-expansion` y `@humanfs/node`.
+
+### Notas de actualización
+- Las pruebas del frontend requieren ahora Node 22.13 o posterior (o Node 24).
+- Parar el servidor del frontend, ejecutar `npm install` en `frontend/` y volver a arrancarlo.
+
 ## v0.5.2 (2026-12-17)
 
 ### Seguridad
