@@ -1,358 +1,203 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Send, MessageCircle, Package, User } from 'lucide-react';
+import { ArrowLeft, Package, Send } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { Loading } from '@/components/ui/Loading';
+import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/api';
+import { errorMessage, exchangeStatus } from '@/lib/mappers';
+import type { ApiExchangeDetail, ApiMessage, ApiPublicProfile } from '@/types/api';
 
-interface Message {
-  id: number;
-  content: string;
-  sender: {
-    id: number;
-    name: string;
-    username: string;
-    avatar?: string;
-  };
-  created_at: string;
-  message_type: 'text' | 'exchange_proposal' | 'system';
-}
+// Hasta tener WebSocket, se consultan los mensajes nuevos cada pocos segundos
+const POLL_MS = 5000;
 
-interface ChatParticipant {
-  id: number;
-  name: string;
-  username: string;
-  avatar?: string;
-  is_online: boolean;
-}
+const formatTime = (value: string) =>
+  new Date(value).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-interface ItemInfo {
-  id: number;
-  name: string;
-  owner: {
-    id: number;
-    name: string;
-    username: string;
-  };
-}
-
-export default function ChatPage() {
+function Chat() {
   const searchParams = useSearchParams();
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState('');
-  const [itemInfo, setItemInfo] = useState<ItemInfo | null>(null);
-  const [otherUser, setOtherUser] = useState<ChatParticipant | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [currentUserId] = useState(1); // Simular usuario actual
-
-  // Obtener parámetros de la URL
   const userId = searchParams.get('user_id');
   const exchangeId = searchParams.get('exchange_id');
-  // const itemId = searchParams.get('item_id');
+  const { user } = useAuth();
+  const [messages, setMessages] = useState<ApiMessage[]>([]);
+  const [otherUser, setOtherUser] = useState<ApiPublicProfile | null>(null);
+  const [exchange, setExchange] = useState<ApiExchangeDetail | null>(null);
+  const [newMessage, setNewMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Une por id: una consulta en curso no debe borrar un mensaje recién enviado
+  const mergeMessages = useCallback((incoming: ApiMessage[]) => {
+    setMessages((prev) => {
+      const byId = new Map([...prev, ...incoming].map((message) => [message.id, message]));
+      return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    });
+  }, []);
 
   useEffect(() => {
-    const fetchChatData = async () => {
-      try {
-        setLoading(true);
-        
-        if (!userId) return;
-        
-        // Obtener datos del otro usuario
-        const userResponse = await fetch(`/api/v1/users/${userId}`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!userResponse.ok) {
-          throw new Error('Error al obtener datos del usuario');
-        }
-        
-        const userData = await userResponse.json();
-        const apiOtherUser: ChatParticipant = {
-          id: userData.id,
-          name: userData.name,
-          username: userData.username,
-          avatar: userData.avatar || '/api/placeholder/40/40',
-          is_online: userData.is_online || false
-        };
-        setOtherUser(apiOtherUser);
-        
-        // Obtener información del item si hay exchangeId
-        if (exchangeId) {
-          const exchangeResponse = await fetch(`/api/v1/exchanges/${exchangeId}`, {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-              'Content-Type': 'application/json'
-            }
-          });
-          
-          if (exchangeResponse.ok) {
-            const exchangeData = await exchangeResponse.json();
-            const apiItemInfo: ItemInfo = {
-              id: exchangeData.id,
-              name: exchangeData.item_name || 'Item',
-              owner: {
-                id: exchangeData.owner_id,
-                name: exchangeData.owner_name,
-                username: exchangeData.owner_username
-              }
-            };
-            setItemInfo(apiItemInfo);
-          }
-        }
+    if (!userId) {
+      setError('Elige una conversación.');
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setMessages([]);
+    setLoading(true);
+    Promise.all([
+      api.users.getById(userId),
+      api.messages.getConversation(userId),
+      exchangeId ? api.exchanges.get(exchangeId).catch(() => null) : null,
+    ])
+      .then(([profile, conversation, exchangeDetail]) => {
+        if (!active) return;
+        setOtherUser(profile);
+        mergeMessages(conversation);
+        setExchange(exchangeDetail);
+      })
+      .catch((err) => active && setError(errorMessage(err, 'Error al cargar el chat')))
+      .finally(() => active && setLoading(false));
 
-        // Obtener mensajes de la conversación
-        const messagesResponse = await fetch(`/api/v1/messages/conversation/${userId}`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!messagesResponse.ok) {
-          throw new Error('Error al obtener mensajes');
-        }
-        
-        const messagesData = await messagesResponse.json();
-        interface ApiMessage {
-          id: number;
-          content: string;
-          sender: { id: number; name: string; username: string; avatar?: string };
-          created_at: string;
-          message_type: 'text' | 'exchange_proposal' | 'system';
-        }
-        const apiMessages: Message[] = (messagesData.messages as ApiMessage[]).map((msg) => ({
-          id: msg.id,
-          content: msg.content,
-          sender: {
-            id: msg.sender.id,
-            name: msg.sender.name,
-            username: msg.sender.username,
-            avatar: msg.sender.avatar || '/api/placeholder/40/40'
-          },
-          created_at: msg.created_at,
-          message_type: msg.message_type
-        }));
-        setMessages(apiMessages);
-        
-        // Marcar mensajes como leídos
-        await fetch('/api/v1/messages/mark-read', {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ conversation_with: userId })
-        });
-      } catch (error) {
-        console.error('Error fetching chat data:', error);
-      } finally {
-        setLoading(false);
-      }
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      api.messages
+        .getConversation(userId)
+        .then((conversation) => active && mergeMessages(conversation))
+        .catch(() => undefined); // se reintenta en la siguiente vuelta
+    }, POLL_MS);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
     };
+  }, [userId, exchangeId, mergeMessages]);
 
-    if (userId) {
-      fetchChatData();
-    }
-  }, [userId, exchangeId, currentUserId]);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: 'end' });
+  }, [messages.length]);
 
-  const handleSendMessage = async () => {
-    if (!newMessage.trim() || !userId) return;
-
-    const messageContent = newMessage.trim();
-    setNewMessage('');
-
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const content = newMessage.trim();
+    if (!content || !userId || sending) return;
+    setSending(true);
+    setError(null);
     try {
-      // Enviar mensaje a la API
-      const response = await fetch('/api/v1/messages/send', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          content: messageContent,
-          receiver_id: userId,
-          message_type: 'text',
-          exchange_id: exchangeId || undefined
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al enviar mensaje');
-      }
-
-      const sentMessage = await response.json();
-      
-      // Agregar el mensaje enviado a la lista local
-      const newMessageObj: Message = {
-        id: sentMessage.id,
-        content: sentMessage.content,
-        sender: {
-          id: sentMessage.sender.id,
-          name: sentMessage.sender.name,
-          username: sentMessage.sender.username,
-          avatar: sentMessage.sender.avatar || '/api/placeholder/40/40'
-        },
-        created_at: sentMessage.created_at,
-        message_type: sentMessage.message_type
-      };
-
-      setMessages(prev => [...prev, newMessageObj]);
-    } catch (error) {
-      console.error('Error sending message:', error);
-      // Restaurar el mensaje en caso de error
-      setNewMessage(messageContent);
+      mergeMessages([await api.messages.send({ receiver_id: userId, content, exchange_id: exchangeId ?? undefined })]);
+      setNewMessage('');
+    } catch (err) {
+      setError(errorMessage(err, 'No se pudo enviar el mensaje'));
+    } finally {
+      setSending(false);
     }
   };
 
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  if (loading) return <Loading fullScreen text="Cargando chat..." />;
 
-  if (loading) {
+  if (!otherUser) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Cargando chat...</p>
+          <p className="text-gray-600 mb-4">{error}</p>
+          <Link href="/messages/conversations">
+            <Button>Ver conversaciones</Button>
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header */}
+    <div className="h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col">
       <div className="bg-white border-b border-gray-200 px-4 py-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-             <div className="flex items-center space-x-4">
-               <Link href="/messages/conversations" className="text-green-600 hover:text-green-700">
-                 <ArrowLeft className="h-6 w-6" />
-               </Link>
-               <div className="flex items-center space-x-3">
-                 <div className="relative">
-                   <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
-                     <User className="h-6 w-6 text-gray-400" />
-                   </div>
-                   {otherUser?.is_online && (
-                     <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
-                   )}
-                 </div>
-                 <div>
-                   <h1 className="text-xl font-semibold text-gray-900">
-                     {otherUser?.name || 'Usuario'}
-                   </h1>
-                   <p className="text-sm text-gray-600">
-                     @{otherUser?.username} • {otherUser?.is_online ? 'En línea' : 'Desconectado'}
-                   </p>
-                 </div>
-               </div>
-             </div>
-             {itemInfo && (
-               <div className="flex items-center space-x-2 text-sm text-gray-600">
-                 <Package className="h-4 w-4" />
-                 <span>Sobre: {itemInfo.name}</span>
-               </div>
-             )}
-           </div>
+        <div className="max-w-4xl mx-auto flex items-center space-x-4">
+          <Link
+            href="/messages/conversations"
+            aria-label="Volver a las conversaciones"
+            className="text-green-600 hover:text-green-700"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Link>
+          <Avatar src={otherUser.avatar_url} name={otherUser.full_name || otherUser.username} className="h-12 w-12" />
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">{otherUser.full_name || otherUser.username}</h1>
+            <Link href={`/users/${otherUser.id}`} className="text-sm text-gray-600 hover:text-green-700">
+              @{otherUser.username}
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Item Info Banner */}
-      {itemInfo && (
+      {exchange && (
         <div className="bg-blue-50 border-b border-blue-200 px-4 py-3">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <Package className="h-5 w-5 text-blue-600" />
-                <div className="text-sm">
-                  <span className="font-medium text-blue-900">Item:</span>
-                  <span className="text-blue-800 ml-2">{itemInfo.name}</span>
-                  <span className="text-blue-700 ml-2">por {itemInfo.owner.name}</span>
-                </div>
-              </div>
-              <Link href={`/exchanges/new?item_id=${itemInfo.id}&owner_id=${itemInfo.owner.id}`}>
-                <Button size="sm" variant="outline">
-                  Proponer intercambio
-                </Button>
-              </Link>
-            </div>
+          <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 text-sm">
+            <p className="flex items-center text-blue-900">
+              <Package className="h-5 w-5 mr-2 flex-shrink-0" />
+              {exchange.requester_item.title} ↔ {exchange.owner_item.title} ({exchangeStatus(exchange.status).label})
+            </p>
+            <Link href={`/exchanges/${exchange.id}`}>
+              <Button size="sm" variant="outline">Ver intercambio</Button>
+            </Link>
           </div>
         </div>
       )}
 
-
-
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="max-w-4xl mx-auto space-y-3">
+          {messages.length === 0 && (
+            <p className="text-center text-gray-500 py-12">Aún no hay mensajes. Escribe el primero.</p>
+          )}
           {messages.map((message) => {
-            const isOwnMessage = message.sender.id === currentUserId;
-            
+            const isOwn = message.sender_id === user?.id;
             return (
-              <div key={message.id} className="flex items-start space-x-3">
-                <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
-                  <User className="h-5 w-5 text-gray-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="text-sm font-medium text-gray-900">
-                      {message.sender.name}
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      @{message.sender.username}
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      {formatTime(message.created_at)}
-                    </span>
-                  </div>
-                  <div className={`inline-block max-w-full px-4 py-2 rounded-lg ${
-                    isOwnMessage
-                      ? 'bg-green-600 text-white'
-                      : 'bg-white border border-gray-200 text-gray-900'
-                  }`}>
-                    <p className="text-sm break-words">{message.content}</p>
-                  </div>
+              <div key={message.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[80%] px-4 py-2 rounded-lg ${
+                    isOwn ? 'bg-green-600 text-white' : 'bg-white border border-gray-200 text-gray-900'
+                  }`}
+                >
+                  <p className="text-sm break-words whitespace-pre-line">{message.content}</p>
+                  <p className={`text-xs mt-1 ${isOwn ? 'text-green-100' : 'text-gray-500'}`}>
+                    {formatTime(message.created_at)}
+                    {isOwn && message.is_read && ' · Leído'}
+                  </p>
                 </div>
               </div>
             );
           })}
+          <div ref={bottomRef} />
         </div>
       </div>
 
-      {/* Message Input */}
-      <div className="bg-white border-t border-gray-200 px-4 py-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center space-x-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                placeholder="Escribe tu mensaje..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500"
-              />
-            </div>
-            <Button
-              onClick={handleSendMessage}
-              disabled={!newMessage.trim()}
-              className="px-6"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
+      <form onSubmit={handleSend} className="bg-white border-t border-gray-200 px-4 py-4">
+        {error && <p role="alert" className="max-w-4xl mx-auto mb-2 text-sm text-red-600">{error}</p>}
+        <div className="max-w-4xl mx-auto flex items-center space-x-4">
+          <input
+            type="text"
+            aria-label="Mensaje"
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Escribe tu mensaje..."
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500"
+          />
+          <Button type="submit" aria-label="Enviar" disabled={sending || !newMessage.trim()} className="px-6">
+            <Send className="h-4 w-4" />
+          </Button>
         </div>
-      </div>
+      </form>
     </div>
+  );
+}
+
+export default function ChatPage() {
+  return (
+    <Suspense fallback={<Loading fullScreen />}>
+      <Chat />
+    </Suspense>
   );
 }

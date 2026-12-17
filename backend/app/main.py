@@ -1,13 +1,27 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import select
 from contextlib import asynccontextmanager
 import os
 
 from .core.config import settings
-from .core.database import engine, create_tables, check_database_connection, Base
+from .core.database import AsyncSessionLocal, engine, create_tables, check_database_connection, Base
 from . import models  # Importar modelos para registrar tablas antes de crear
+from .models.category import Category
 from .api.v1 import api_router
+
+async def seed_default_categories() -> None:
+    """Crear las categorías por defecto solo si no hay ninguna: sin categorías no se
+    puede publicar, e importarlas por la API requiere una cuenta admin."""
+    async with AsyncSessionLocal() as db:
+        if (await db.execute(select(Category.id).limit(1))).first():
+            return
+        db.add_all(Category(is_active=True, **data) for data in Category.get_default_categories())
+        await db.commit()
+        print("✅ Categorías por defecto creadas")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -22,6 +36,8 @@ async def lifespan(app: FastAPI):
         # Crear tablas
         await create_tables()
         print("✅ Tablas de la base de datos creadas/verificadas")
+
+        await seed_default_categories()
     else:
         print("❌ Error al conectar con la base de datos")
     
@@ -84,6 +100,26 @@ app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads"
 
 # Incluir routers de la API
 app.include_router(api_router, prefix="/api/v1")
+
+
+def _add_routes_without_trailing_slash() -> None:
+    """Las rutas raíz de cada módulo terminan en "/" (p. ej. /api/v1/items/). El proxy de
+    Next quita esa barra y el redirect de FastAPI apunta a otro origen, donde el navegador
+    descarta el header Authorization. Se atienden ambas formas sin redirigir."""
+    for route in list(app.routes):
+        if isinstance(route, APIRoute) and route.path != "/" and route.path.endswith("/"):
+            app.add_api_route(
+                route.path.rstrip("/"),
+                route.endpoint,
+                methods=list(route.methods),
+                response_model=route.response_model,
+                status_code=route.status_code,
+                dependencies=route.dependencies,
+                include_in_schema=False,
+            )
+
+
+_add_routes_without_trailing_slash()
 
 @app.get("/")
 async def root():

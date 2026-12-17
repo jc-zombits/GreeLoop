@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/mappers';
 import { Category } from '@/types';
 
 export const useCategories = () => {
@@ -10,12 +11,19 @@ export const useCategories = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        setLoading(true);
-        setError(null);
-        const response: Category[] = await api.items.getCategories();
-        setCategories(response);
+        const response = await api.categories.list();
+        setCategories(
+          response.categories.map((c) => ({
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            icon: c.icon,
+            color: c.color,
+            itemCount: c.item_count,
+          }))
+        );
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error al cargar categorías');
+        setError(errorMessage(err, 'Error al cargar categorías'));
       } finally {
         setLoading(false);
       }

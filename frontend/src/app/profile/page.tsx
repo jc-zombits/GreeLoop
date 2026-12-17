@@ -5,9 +5,10 @@ import { User, Mail, Phone, MapPin, Calendar, Star, Package, ArrowUpDown, Settin
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { isUser } from '@/types';
 import api from '@/lib/api';
+import { errorMessage } from '@/lib/mappers';
 import { Badge } from '@/components/ui/Badge';
 
 type ActivityItem = { id: string; type: 'exchange' | 'item' | 'review'; description: string; date: string; status?: string };
@@ -15,6 +16,7 @@ type ItemListLite = { id: string; title?: string; name?: string; created_at?: st
 type ExchangeListLite = { id: string; status?: string; status_display?: string; created_at?: string; updated_at?: string; createdAt?: string; updatedAt?: string };
 
 export default function Profile() {
+  const router = useRouter();
   const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -24,6 +26,8 @@ export default function Profile() {
   
   // Inicializar estados con valores por defecto
   const [userInfo, setUserInfo] = useState({
+    firstName: '',
+    lastName: '',
     name: '',
     email: '',
     phone: '',
@@ -37,7 +41,9 @@ export default function Profile() {
   useEffect(() => {
     if (user) {
       const userData = {
-        name: user.full_name || (isUser(user) ? user.first_name : user.full_name) || user.username || '',
+        firstName: 'first_name' in user ? user.first_name || '' : '',
+        lastName: 'last_name' in user ? user.last_name || '' : '',
+        name: user.full_name || user.username || '',
         email: user.email || '',
         phone: user.phone || '',
         location: user.city || '',
@@ -117,18 +123,16 @@ export default function Profile() {
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // Actualizar el usuario en el contexto
-      if (updateUser) {
-        await updateUser({
-          ...user,
-          ...editForm
-        });
-      }
-      setUserInfo(editForm);
+      await updateUser({
+        first_name: editForm.firstName.trim(),
+        last_name: editForm.lastName.trim(),
+        phone: editForm.phone.trim() || null,
+        city: editForm.location.trim(),
+        bio: editForm.bio.trim()
+      });
       setIsEditing(false);
     } catch (error) {
-      console.error('Error al actualizar el perfil:', error);
-      // Aquí podrías mostrar un mensaje de error al usuario
+      alert(errorMessage(error, 'Error al actualizar el perfil'));
     }
   };
 
@@ -318,15 +322,15 @@ export default function Profile() {
             <div className="bg-white rounded-lg shadow p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Acciones Rápidas</h2>
               <div className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start" onClick={() => router.push('/items')}>
                   <Package className="h-4 w-4 mr-2" />
                   Ver mis items
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start" onClick={() => router.push('/exchanges')}>
                   <ArrowUpDown className="h-4 w-4 mr-2" />
                   Mis intercambios
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start" onClick={() => router.push(`/users/${user.id}`)}>
                   <Star className="h-4 w-4 mr-2" />
                   Mis reseñas
                 </Button>
@@ -344,17 +348,16 @@ export default function Profile() {
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <Input
-            label="Nombre completo"
-            name="name"
-            value={editForm.name}
+            label="Nombre"
+            name="firstName"
+            value={editForm.firstName}
             onChange={handleInputChange}
             required
           />
           <Input
-            label="Email"
-            name="email"
-            type="email"
-            value={editForm.email}
+            label="Apellido"
+            name="lastName"
+            value={editForm.lastName}
             onChange={handleInputChange}
             required
           />
@@ -365,7 +368,7 @@ export default function Profile() {
             onChange={handleInputChange}
           />
           <Input
-            label="Ubicación"
+            label="Ciudad"
             name="location"
             value={editForm.location}
             onChange={handleInputChange}

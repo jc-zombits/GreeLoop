@@ -96,7 +96,7 @@ Al completar: los ítems pasan a `exchanged`, se suma `total_exchanges`/`success
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/messages/conversations` | Conversaciones del usuario |
-| GET | `/messages/conversation/{user_id}` | Mensajes con un usuario (los marca como leídos) |
+| GET | `/messages/conversation/{user_id}` | Mensajes con un usuario (los marca como leídos); la página 1 trae los más recientes |
 | POST | `/messages/send` | Enviar (`text` o `image`); con `exchange_id` solo entre sus participantes |
 | PUT | `/messages/mark-read` | Marcar como leídos |
 | GET | `/messages/search` | Buscar mensajes |

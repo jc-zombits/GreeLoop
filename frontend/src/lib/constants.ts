@@ -1,3 +1,5 @@
+import type { ApiItemCondition } from '@/types/api';
+
 // API Configuration
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 export const API_ENDPOINTS = {
@@ -24,9 +26,8 @@ export const API_ENDPOINTS = {
     REWARDS_RECOMPUTE: '/api/v1/company-auth/me/rewards/recompute'
   },
   USERS: {
+    BASE: '/api/v1/users',
     PROFILE: '/api/v1/users/profile',
-    UPDATE: '/api/v1/users/update',
-    SETTINGS: '/api/v1/users/settings',
     MY_ITEMS: '/api/v1/users/me/items',
     MY_EXCHANGES: '/api/v1/users/me/exchanges',
     STATS: '/api/v1/users/profile/stats',
@@ -37,31 +38,16 @@ export const API_ENDPOINTS = {
     ,REWARDS_REDEMPTIONS: '/api/v1/users/profile/rewards/redemptions'
     ,REWARDS_REDEMPTIONS_LIST: '/api/v1/users/profile/rewards/redemptions/list'
   },
-  ITEMS: {
-    LIST: '/api/v1/items',
-    CREATE: '/api/v1/items',
-    UPDATE: '/api/v1/items',
-    DELETE: '/api/v1/items',
-    SEARCH: '/api/v1/items/search',
-    CATEGORIES: '/api/v1/items/categories'
-  },
-  EXCHANGES: {
-    LIST: '/api/v1/exchanges',
-    CREATE: '/api/v1/exchanges',
-    UPDATE: '/api/v1/exchanges',
-    MESSAGES: '/api/v1/exchanges/messages'
-  },
+  ITEMS: '/api/v1/items',
+  CATEGORIES: '/api/v1/categories',
+  EXCHANGES: '/api/v1/exchanges',
+  COMMUNITY: '/api/v1/community',
+  NOTIFICATIONS: '/api/v1/notifications',
+  RATINGS: '/api/v1/ratings',
   MESSAGES: {
     CONVERSATIONS: '/api/v1/messages/conversations',
     CONVERSATION: '/api/v1/messages/conversation',
-    SEND: '/api/v1/messages/send',
-    MARK_READ: '/api/v1/messages/mark-read',
-    SEARCH: '/api/v1/messages/search',
-    STATS: '/api/v1/messages/stats'
-  },
-  NOTIFICATIONS: {
-    LIST: '/api/v1/notifications',
-    MARK_READ: '/api/v1/notifications/read'
+    SEND: '/api/v1/messages/send'
   },
   STATS: {
     EDUCATION_IMPACT: '/api/v1/stats/education-impact',
@@ -132,33 +118,15 @@ export const ITEM_CATEGORIES = [
   }
 ];
 
-// Item Conditions
-export const ITEM_CONDITIONS = [
-  { value: 'Nuevo', label: 'Nuevo', description: 'Sin usar, en su empaque original' },
-  { value: 'Como nuevo', label: 'Como nuevo', description: 'Usado muy poco, excelente estado' },
-  { value: 'Muy bueno', label: 'Muy bueno', description: 'Usado con cuidado, muy buen estado' },
-  { value: 'Bueno', label: 'Bueno', description: 'Usado regularmente, buen estado general' },
-  { value: 'Aceptable', label: 'Aceptable', description: 'Usado con signos de desgaste, funcional' }
+// Condiciones de un ítem: value es el enum del backend, label lo que se muestra
+export const ITEM_CONDITIONS: Array<{ value: ApiItemCondition; label: string; description: string }> = [
+  { value: 'new', label: 'Nuevo', description: 'Sin usar, en su empaque original' },
+  { value: 'like_new', label: 'Como nuevo', description: 'Usado muy poco' },
+  { value: 'excellent', label: 'Excelente', description: 'Usado con cuidado' },
+  { value: 'good', label: 'Bueno', description: 'Usado regularmente, buen estado general' },
+  { value: 'fair', label: 'Regular', description: 'Con signos de desgaste, funcional' },
+  { value: 'poor', label: 'Malo', description: 'Necesita reparación' }
 ];
-
-// Exchange Status
-export const EXCHANGE_STATUS = {
-  PROPOSAL_SENT: 'Propuesta enviada',
-  PROPOSAL_RECEIVED: 'Propuesta recibida',
-  IN_NEGOTIATION: 'En negociación',
-  ACCEPTED: 'Aceptado',
-  REJECTED: 'Rechazado',
-  COMPLETED: 'Completado',
-  CANCELLED: 'Cancelado'
-};
-
-// Item Status
-export const ITEM_STATUS = {
-  AVAILABLE: 'Disponible',
-  IN_EXCHANGE: 'En intercambio',
-  EXCHANGED: 'Intercambiado',
-  INACTIVE: 'Inactivo'
-};
 
 // Pagination
 export const PAGINATION = {
@@ -169,10 +137,10 @@ export const PAGINATION = {
 
 // File Upload
 export const FILE_UPLOAD = {
-  MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+  // Mismos límites que el backend (MAX_FILE_SIZE, ALLOWED_IMAGE_TYPES)
+  MAX_FILE_SIZE: 5 * 1024 * 1024,
   MAX_FILES: 5,
-  ACCEPTED_TYPES: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
-  ACCEPTED_EXTENSIONS: ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+  ACCEPTED_TYPES: ['image/jpeg', 'image/png', 'image/webp']
 };
 
 // Validation Rules
@@ -188,7 +156,6 @@ export const VALIDATION = {
 
 // Local Storage Keys
 export const STORAGE_KEYS = {
-  AUTH_TOKEN: 'auth_token',
   USER_PREFERENCES: 'user_preferences',
   RECENT_SEARCHES: 'recent_searches',
   DRAFT_ITEMS: 'draft_items'
@@ -245,7 +212,7 @@ export const ERROR_MESSAGES = {
   NOT_FOUND: 'El recurso solicitado no fue encontrado.',
   SERVER_ERROR: 'Error interno del servidor. Por favor, inténtalo más tarde.',
   VALIDATION_ERROR: 'Por favor, verifica los datos ingresados.',
-  FILE_TOO_LARGE: 'El archivo es demasiado grande. Tamaño máximo: 10MB.',
+  FILE_TOO_LARGE: 'El archivo es demasiado grande. Tamaño máximo: 5MB.',
   INVALID_FILE_TYPE: 'Tipo de archivo no válido. Solo se permiten imágenes.'
 };
 

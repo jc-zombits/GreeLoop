@@ -170,7 +170,8 @@ async def get_conversation_messages(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Obtener mensajes de una conversación (y marcarlos como leídos)"""
+    """Obtener mensajes de una conversación (y marcarlos como leídos).
+    La página 1 trae los más recientes; dentro de cada página van en orden cronológico."""
 
     other_user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if not other_user:
@@ -180,7 +181,7 @@ async def get_conversation_messages(
         select(Message)
         .where(_between(current_user.id, user_id), _visible_to(current_user.id))
         .options(*_with_users())
-        .order_by(Message.created_at.asc())
+        .order_by(Message.created_at.desc())
         .offset((page - 1) * limit)
         .limit(limit)
     )).scalars().all()
@@ -197,7 +198,7 @@ async def get_conversation_messages(
     )
     await db.commit()
 
-    return [_message_response(m) for m in messages]
+    return [_message_response(m) for m in reversed(messages)]
 
 
 @router.post("/send", response_model=MessageResponse)

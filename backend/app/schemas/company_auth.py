@@ -64,6 +64,7 @@ class CompanyTokenRefreshRequest(BaseModel):
 
 class CompanyTokenRefreshResponse(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     expires_in: int  # Segundos hasta expiración
 

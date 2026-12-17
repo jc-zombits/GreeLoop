@@ -590,7 +590,7 @@ async def get_my_items(
 ):
     """Obtener ítems del usuario actual"""
     
-    stmt = select(Item).where(Item.owner_id == current_user.id).options(
+    stmt = select(Item).where(Item.owner_id == current_user.id, Item.is_active == True).options(
         selectinload(Item.owner),
         selectinload(Item.category),
         selectinload(Item.images)
@@ -632,6 +632,8 @@ async def get_my_exchanges(
     stmt = select(Exchange).options(
         selectinload(Exchange.requested_item),
         selectinload(Exchange.offered_item),
+        selectinload(Exchange.requester),
+        selectinload(Exchange.owner),
     )
     
     # Filtrar por rol del usuario
@@ -669,12 +671,14 @@ async def get_my_exchanges(
         exchange_list.append(ExchangeListItem(
             id=exchange.id,
             status=exchange.status,
-            requester_item_title=getattr(exchange.requested_item, 'title', 'Item solicitado'),
+            requester_item_title=getattr(exchange.offered_item, 'title', 'Item ofrecido'),
             requester_item_image=None,
-            owner_item_title=getattr(exchange.offered_item, 'title', 'Item ofrecido'),
+            owner_item_title=getattr(exchange.requested_item, 'title', 'Item solicitado'),
             owner_item_image=None,
             other_user_id=other_user_id,
-            other_user_username="Usuario",
+            other_user_username=getattr(
+                exchange.owner if exchange.requester_id == current_user.id else exchange.requester,
+                'username', 'Usuario'),
             other_user_rating=None,
             proposed_cash_difference=None,
             meeting_date=exchange.meeting_datetime,

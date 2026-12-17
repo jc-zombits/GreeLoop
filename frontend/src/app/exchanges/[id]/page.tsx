@@ -1,404 +1,332 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, MessageCircle, User, Calendar, Package, MapPin } from 'lucide-react';
-import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { ArrowLeft, Calendar, Check, MapPin, MessageCircle, Package } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { ItemImage } from '@/components/ui/ItemImage';
+import { Loading } from '@/components/ui/Loading';
+import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/api';
+import { ITEM_CONDITIONS } from '@/lib/constants';
+import { errorMessage, exchangeStatus, formatDate, toNumber } from '@/lib/mappers';
+import type { ApiExchangeDetail, ApiExchangeItem } from '@/types/api';
 
-interface ExchangeItem {
-  id: string;
-  title: string;
-  description: string;
-  category_name: string;
-  condition_display: string;
-  primary_image_url?: string;
-  estimated_value?: number;
+/** "2026-12-20T15:00" en hora local -> ISO con el desfase horario local */
+const toIsoWithOffset = (localValue: string): string => {
+  const offset = -new Date(localValue).getTimezoneOffset();
+  const pad = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  return `${localValue}:00${offset >= 0 ? '+' : '-'}${pad(offset / 60)}:${pad(offset % 60)}`;
+};
+
+function ItemPanel({ title, item, color }: { title: string; item: ApiExchangeItem; color: string }) {
+  const value = toNumber(item.estimated_value);
+  const condition = ITEM_CONDITIONS.find((c) => c.value === item.condition)?.label ?? item.condition;
+
+  return (
+    <section className="bg-white rounded-lg shadow-md overflow-hidden">
+      <h2 className={`${color} text-white p-4 text-lg font-semibold flex items-center`}>
+        <Package className="h-5 w-5 mr-2" />
+        {title}
+      </h2>
+      <div className="p-6">
+        <ItemImage src={item.primary_image_url} alt={item.title} className="w-full h-48 rounded-lg mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 mb-4">{item.title}</h3>
+        <dl className="space-y-2">
+          <div className="flex justify-between">
+            <dt className="text-gray-700">De:</dt>
+            <dd>
+              <Link href={`/users/${item.owner_id}`} className="font-medium text-green-600 hover:text-green-700">
+                @{item.owner_username}
+              </Link>
+            </dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-gray-700">Estado:</dt>
+            <dd className="font-medium text-gray-900">{condition}</dd>
+          </div>
+          {value !== undefined && (
+            <div className="flex justify-between">
+              <dt className="text-gray-700">Valor estimado:</dt>
+              <dd className="font-medium text-gray-900">${value.toLocaleString('es-CO')}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
+  );
 }
 
-interface ExchangeUser {
-  id: string;
-  username: string;
-  email: string;
-  full_name: string;
-  city?: string;
-  state?: string;
-  rating?: number;
-}
+function MeetingForm({ busy, onSubmit }: {
+  busy: boolean;
+  onSubmit: (date: string, location: string, notes: string) => void;
+}) {
+  const [date, setDate] = useState('');
+  const [location, setLocation] = useState('');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
 
-interface ExchangeDetail {
-  id: string;
-  status: string;
-  requester_id: string;
-  owner_id: string;
-  requester_item: ExchangeItem;
-  owner_item: ExchangeItem;
-  initial_message?: string;
-  proposed_cash_difference?: number;
-  meeting_date?: string;
-  meeting_location?: string;
-  meeting_notes?: string;
-  created_at: string;
-  updated_at: string;
-  status_display: string;
-  can_cancel: boolean;
-  can_confirm_meeting: boolean;
-  can_complete: boolean;
-  days_since_created: number;
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!date || new Date(date) <= new Date()) return setError('Elige una fecha y hora en el futuro');
+    if (location.trim().length < 5) return setError('Describe el lugar con al menos 5 caracteres');
+    setError('');
+    onSubmit(toIsoWithOffset(date), location.trim(), notes.trim());
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="grid md:grid-cols-2 gap-4" noValidate>
+      <Input
+        label="Fecha y hora"
+        aria-label="Fecha y hora"
+        type="datetime-local"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+      />
+      <Input
+        label="Lugar"
+        aria-label="Lugar"
+        value={location}
+        maxLength={200}
+        onChange={(e) => setLocation(e.target.value)}
+        placeholder="Un sitio público y concurrido"
+      />
+      <div className="md:col-span-2">
+        <Input
+          label="Notas (opcional)"
+          aria-label="Notas"
+          value={notes}
+          maxLength={500}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </div>
+      {error && <p role="alert" className="md:col-span-2 text-sm text-red-600">{error}</p>}
+      <div className="md:col-span-2">
+        <Button type="submit" disabled={busy}>Proponer encuentro</Button>
+      </div>
+    </form>
+  );
 }
 
 export default function ExchangeDetailPage() {
-  const params = useParams();
-  const router = useRouter();
-  const [exchange, setExchange] = useState<ExchangeDetail | null>(null);
-  const [requester, setRequester] = useState<ExchangeUser | null>(null);
-  const [owner, setOwner] = useState<ExchangeUser | null>(null);
+  const { id } = useParams<{ id: string }>();
+  const { user, loading: loadingUser } = useAuth();
+  const [exchange, setExchange] = useState<ApiExchangeDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [changingMeeting, setChangingMeeting] = useState(false);
 
   useEffect(() => {
-    const fetchExchangeDetail = async () => {
-      try {
-        setLoading(true);
-        
-        const token = localStorage.getItem('token');
-        if (!token) {
-          setError('No estás autenticado');
-          return;
-        }
+    api.exchanges
+      .get(id)
+      .then(setExchange)
+      .catch((err) => setError(errorMessage(err, 'Error al cargar el intercambio')))
+      .finally(() => setLoading(false));
+  }, [id]);
 
-        const response = await fetch(`/api/v1/exchanges/${params.id}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
+  if (loading || loadingUser) return <Loading fullScreen text="Cargando intercambio..." />;
 
-        if (!response.ok) {
-          if (response.status === 404) {
-            setError('Intercambio no encontrado');
-          } else if (response.status === 403) {
-            setError('No tienes permisos para ver este intercambio');
-          } else {
-            setError('Error al cargar los detalles del intercambio');
-          }
-          return;
-        }
-
-        const exchangeData = await response.json();
-        setExchange(exchangeData);
-
-        // Obtener información de los usuarios
-        const [requesterResponse, ownerResponse] = await Promise.all([
-          fetch(`/api/v1/users/${exchangeData.requester_id}`, {
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
-          }),
-          fetch(`/api/v1/users/${exchangeData.owner_id}`, {
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
-          })
-        ]);
-
-        if (requesterResponse.ok && ownerResponse.ok) {
-          const [requesterData, ownerData] = await Promise.all([
-            requesterResponse.json(),
-            ownerResponse.json()
-          ]);
-          setRequester(requesterData);
-          setOwner(ownerData);
-        }
-      } catch (err) {
-        console.error('Error fetching exchange details:', err);
-        setError('Error al cargar los detalles del intercambio');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (params.id) {
-      fetchExchangeDetail();
-    }
-  }, [params.id]);
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'accepted': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      case 'completed': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending': return 'Pendiente';
-      case 'accepted': return 'Aceptado';
-      case 'rejected': return 'Rechazado';
-      case 'completed': return 'Completado';
-      default: return status;
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando detalles del intercambio...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !exchange) {
+  if (!exchange) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 mb-4">{error || 'Intercambio no encontrado'}</p>
-          <button
-            onClick={() => router.back()}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-          >
-            Volver
-          </button>
+          <Link href="/exchanges">
+            <Button>Volver a intercambios</Button>
+          </Link>
         </div>
       </div>
     );
   }
 
+  // Todas las acciones devuelven el intercambio actualizado
+  const run = async (action: () => Promise<ApiExchangeDetail>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setExchange(await action());
+      setChangingMeeting(false);
+    } catch (err) {
+      setError(errorMessage(err, 'No se pudo completar la acción'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Devuelve el motivo (puede ir vacío) o null si se arrepintió
+  const askReason = (question: string) => window.prompt(`${question}\nMotivo (opcional):`, '');
+
+  const isRequester = user?.id === exchange.requester_id;
+  const otherId = isRequester ? exchange.owner_id : exchange.requester_id;
+  const otherName = isRequester ? exchange.owner_item.owner_username : exchange.requester_item.owner_username;
+  const iConfirmed = isRequester ? exchange.requester_meeting_confirmed : exchange.owner_meeting_confirmed;
+  const iCompleted = isRequester ? exchange.requester_completed : exchange.owner_completed;
+  const status = exchangeStatus(exchange.status);
+  const cash = toNumber(exchange.proposed_cash_difference);
+  const canAnswer = exchange.status === 'pending' && !isRequester;
+  const showMeetingForm = exchange.status === 'accepted' || (exchange.can_confirm_meeting && changingMeeting);
+
+  const nextStep = (() => {
+    switch (exchange.status) {
+      case 'pending':
+        return isRequester
+          ? `Esperando que @${otherName} responda tu propuesta.`
+          : `@${otherName} te propone este intercambio. Acéptalo o recházalo.`;
+      case 'accepted':
+        return 'Propuesta aceptada. Acuerden cuándo y dónde encontrarse.';
+      case 'confirmed':
+        return iConfirmed
+          ? `Esperando que @${otherName} confirme el encuentro.`
+          : `@${otherName} propuso un encuentro. Confírmalo o propón otro.`;
+      case 'in_progress':
+        return iCompleted
+          ? `Ya marcaste la entrega. Falta que @${otherName} la confirme.`
+          : 'Encuentro confirmado. Cuando hagan el intercambio, márcalo como realizado.';
+      case 'completed':
+        return '¡Intercambio completado! Gracias por darle otra vida a estos objetos.';
+      default:
+        return `Este intercambio está ${status.label.toLowerCase()}.`;
+    }
+  })();
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center text-gray-600 hover:text-gray-800"
-          >
+      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        <div className="flex items-center justify-between">
+          <Link href="/exchanges" className="flex items-center text-gray-600 hover:text-gray-800">
             <ArrowLeft className="h-5 w-5 mr-2" />
             Volver a intercambios
-          </button>
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(exchange.status)}`}>
-            {getStatusText(exchange.status)}
-          </span>
+          </Link>
+          <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.className}`}>{status.label}</span>
         </div>
 
-        {/* Exchange Info */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Intercambio #{exchange.id}
-            </h1>
-            <div className="flex items-center text-gray-700">
+        <section className="bg-white rounded-lg shadow-md p-6 space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Intercambio con @{otherName}</h1>
+            <p className="flex items-center text-gray-600 mt-1">
               <Calendar className="h-4 w-4 mr-2" />
-              {new Date(exchange.created_at).toLocaleDateString('es-ES', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}
-            </div>
+              Propuesto el {formatDate(exchange.created_at)}
+            </p>
           </div>
 
-          {exchange.initial_message && (
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
-              <h3 className="font-medium text-blue-900 mb-2">Mensaje del solicitante:</h3>
-              <p className="text-blue-800">{exchange.initial_message}</p>
-            </div>
-          )}
-
-          {exchange.proposed_cash_difference && (
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <h3 className="font-medium text-yellow-900 mb-2">Diferencia en efectivo propuesta:</h3>
-              <p className="text-yellow-800">${exchange.proposed_cash_difference}</p>
-            </div>
+          <p className="text-gray-800" aria-live="polite">{nextStep}</p>
+          {error && (
+            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">{error}</p>
           )}
 
           {exchange.meeting_date && (
-            <div className="bg-green-50 border-l-4 border-green-400 p-4 mb-6">
-              <h3 className="font-medium text-green-900 mb-2">Fecha de encuentro:</h3>
-              <p className="text-green-800">
-                {new Date(exchange.meeting_date).toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })}
+            <div className="bg-green-50 border-l-4 border-green-400 p-4">
+              <h2 className="font-medium text-green-900 mb-2">Encuentro</h2>
+              <p className="text-green-800 flex items-center">
+                <Calendar className="h-4 w-4 mr-2" />
+                {formatDate(exchange.meeting_date, true)}
               </p>
               {exchange.meeting_location && (
-                <p className="text-green-800 mt-1">Ubicación: {exchange.meeting_location}</p>
-              )}
-              {exchange.meeting_notes && (
-                <p className="text-green-800 mt-1">Notas: {exchange.meeting_notes}</p>
+                <p className="text-green-800 flex items-center mt-1">
+                  <MapPin className="h-4 w-4 mr-2" />
+                  {exchange.meeting_location}
+                </p>
               )}
             </div>
           )}
-        </div>
 
-        {/* Exchange Items */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          {/* Requester Item */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
-            <div className="bg-green-600 text-white p-4">
-              <h2 className="text-lg font-semibold flex items-center">
-                <Package className="h-5 w-5 mr-2" />
-                Objeto ofrecido
-              </h2>
-            </div>
-            <div className="p-6">
-              <Image
-                src={exchange.requester_item.primary_image_url || '/api/placeholder/400/300'}
-                alt={exchange.requester_item.title}
-                width={800}
-                height={600}
-                className="w-full h-48 object-cover rounded-lg mb-4"
-              />
-              <h3 className="text-xl font-semibold mb-2">{exchange.requester_item.title}</h3>
-              <p className="text-gray-800 mb-4">{exchange.requester_item.description}</p>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Categoría:</span>
-                  <span className="font-medium text-gray-900">{exchange.requester_item.category_name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Condición:</span>
-                  <span className="font-medium text-gray-900">{exchange.requester_item.condition_display}</span>
-                </div>
-                {exchange.requester_item.estimated_value && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-700">Valor estimado:</span>
-                    <span className="font-medium text-gray-900">${exchange.requester_item.estimated_value}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          {showMeetingForm && (
+            <MeetingForm
+              busy={busy}
+              onSubmit={(meeting_date, meeting_location, notes) =>
+                run(() =>
+                  api.exchanges.proposeMeeting(id, { meeting_date, meeting_location, meeting_notes: notes || undefined })
+                )
+              }
+            />
+          )}
 
-          {/* Requested Item */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
-            <div className="bg-blue-600 text-white p-4">
-              <h2 className="text-lg font-semibold flex items-center">
-                <Package className="h-5 w-5 mr-2" />
-                Objeto solicitado
-              </h2>
-            </div>
-            <div className="p-6">
-              <Image
-                src={exchange.owner_item.primary_image_url || '/api/placeholder/400/300'}
-                alt={exchange.owner_item.title}
-                width={800}
-                height={600}
-                className="w-full h-48 object-cover rounded-lg mb-4"
-              />
-              <h3 className="text-xl font-semibold mb-2">{exchange.owner_item.title}</h3>
-              <p className="text-gray-800 mb-4">{exchange.owner_item.description}</p>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Categoría:</span>
-                  <span className="font-medium text-gray-900">{exchange.owner_item.category_name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Condición:</span>
-                  <span className="font-medium text-gray-900">{exchange.owner_item.condition_display}</span>
-                </div>
-                {exchange.owner_item.estimated_value && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-700">Valor estimado:</span>
-                    <span className="font-medium text-gray-900">${exchange.owner_item.estimated_value}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Users Info */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          {/* Requester */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center">
-              <User className="h-5 w-5 mr-2" />
-              Solicitante
-            </h2>
-            <div className="space-y-3">
-              {requester && (
-                <>
-                  <div>
-                    <span className="text-gray-700">Nombre:</span>
-                    <span className="ml-2 font-medium text-gray-900">{requester.full_name}</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-700">Usuario:</span>
-                    <span className="ml-2 font-medium text-gray-900">@{requester.username}</span>
-                  </div>
-                  {(requester.city || requester.state) && (
-                    <div className="flex items-center">
-                      <MapPin className="h-4 w-4 text-gray-600 mr-2" />
-                      <span className="text-gray-800">
-                        {[requester.city, requester.state].filter(Boolean).join(', ')}
-                      </span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Owner */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center">
-              <User className="h-5 w-5 mr-2" />
-              Propietario
-            </h2>
-            <div className="space-y-3">
-              {owner && (
-                <>
-                  <div>
-                    <span className="text-gray-700">Nombre:</span>
-                    <span className="ml-2 font-medium text-gray-900">{owner.full_name}</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-700">Usuario:</span>
-                    <span className="ml-2 font-medium text-gray-900">@{owner.username}</span>
-                  </div>
-                  {(owner.city || owner.state) && (
-                    <div className="flex items-center">
-                      <MapPin className="h-4 w-4 text-gray-600 mr-2" />
-                      <span className="text-gray-800">
-                        {[owner.city, owner.state].filter(Boolean).join(', ')}
-                      </span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-lg font-semibold mb-4">Acciones</h2>
-          <div className="flex flex-wrap gap-4">
-            <button className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Enviar mensaje
-            </button>
-            {exchange.status === 'pending' && (
+          <div className="flex flex-wrap gap-3">
+            {canAnswer && (
               <>
-                <button className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                <Button disabled={busy} onClick={() => run(() => api.exchanges.accept(id))}>
+                  <Check className="h-4 w-4 mr-2" />
                   Aceptar intercambio
-                </button>
-                <button className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
-                  Rechazar intercambio
-                </button>
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    const reason = askReason('¿Rechazar esta propuesta?');
+                    if (reason !== null) run(() => api.exchanges.reject(id, reason));
+                  }}
+                >
+                  Rechazar
+                </Button>
               </>
             )}
+            {exchange.can_confirm_meeting && !iConfirmed && (
+              <Button disabled={busy} onClick={() => run(() => api.exchanges.confirmMeeting(id))}>
+                <Check className="h-4 w-4 mr-2" />
+                Confirmar encuentro
+              </Button>
+            )}
+            {exchange.can_confirm_meeting && (
+              <Button variant="outline" disabled={busy} onClick={() => setChangingMeeting((open) => !open)}>
+                {changingMeeting ? 'Dejar el encuentro como está' : 'Proponer otro encuentro'}
+              </Button>
+            )}
+            {exchange.can_complete && !iCompleted && (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm('¿Ya entregaron y recibieron los objetos?')) run(() => api.exchanges.complete(id));
+                }}
+              >
+                <Check className="h-4 w-4 mr-2" />
+                Marcar como realizado
+              </Button>
+            )}
+            <Link href={`/messages/chat?user_id=${otherId}&exchange_id=${id}`}>
+              <Button variant="outline">
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Enviar mensaje
+              </Button>
+            </Link>
+            {exchange.can_cancel && !canAnswer && (
+              <Button
+                variant="ghost"
+                className="text-red-600 hover:text-red-700"
+                disabled={busy}
+                onClick={() => {
+                  const reason = askReason('¿Cancelar este intercambio?');
+                  if (reason !== null) run(() => api.exchanges.cancel(id, reason));
+                }}
+              >
+                Cancelar intercambio
+              </Button>
+            )}
           </div>
+        </section>
+
+        {(exchange.initial_message || cash) && (
+          <section className="bg-white rounded-lg shadow-md p-6 space-y-4">
+            {exchange.initial_message && (
+              <div>
+                <h2 className="font-medium text-gray-900 mb-1">Mensaje de @{exchange.requester_item.owner_username}</h2>
+                <p className="text-gray-800 whitespace-pre-line">{exchange.initial_message}</p>
+              </div>
+            )}
+            {cash ? (
+              <div>
+                <h2 className="font-medium text-gray-900 mb-1">Diferencia en efectivo propuesta</h2>
+                <p className="text-gray-800">${cash.toLocaleString('es-CO')}</p>
+              </div>
+            ) : null}
+          </section>
+        )}
+
+        <div className="grid md:grid-cols-2 gap-8">
+          <ItemPanel title="Objeto ofrecido" item={exchange.requester_item} color="bg-green-600" />
+          <ItemPanel title="Objeto solicitado" item={exchange.owner_item} color="bg-blue-600" />
         </div>
       </div>
     </div>

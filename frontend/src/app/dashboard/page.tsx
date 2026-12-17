@@ -104,12 +104,12 @@ export default function Dashboard() {
         const data = await api.users.getStats();
         const totalItems = Number(data.total_items ?? 0);
         const activeItems = Number(data.active_items ?? 0);
-        const totalExchanges = Number(data.total_exchanges ?? 0);
-        const completedExchanges = Number(data.completed_exchanges ?? 0);
+        const activeExchanges = Number(data.pending_exchanges ?? 0);
+        const completedExchanges = Number(data.successful_exchanges ?? 0);
         const averageRating = Number(data.average_rating ?? 0);
         const updatedStats: DashboardStatDef[] = [
           { name: 'Items Publicados', value: String(totalItems), icon: Package, change: `${activeItems} activos` },
-          { name: 'Intercambios Activos', value: String(totalExchanges), icon: ArrowUpDown, change: `${completedExchanges} completados` },
+          { name: 'Intercambios Activos', value: String(activeExchanges), icon: ArrowUpDown, change: `${completedExchanges} completados` },
           { name: 'Conexiones', value: String(Math.max(0, Math.round(averageRating * 10))), icon: Users, change: 'Índice de reputación' },
           { name: 'Impacto Ambiental', value: `${completedExchanges * 2}kg`, icon: TrendingUp, change: 'CO2 ahorrado' },
         ];
@@ -155,7 +155,7 @@ export default function Dashboard() {
     const fetchRecentItems = async () => {
       try {
         const resp = await api.users.getMyItems({ page: 1, page_size: 5 });
-        const rawList = Array.isArray(resp) ? resp : (isObject(resp) && Array.isArray(resp.data)) ? resp.data : [];
+        const rawList = Array.isArray(resp) ? resp : [];
         const mapped: RecentItem[] = (rawList as unknown[])
           .filter(isBackendItemListItem)
           .map((o) => ({
@@ -178,7 +178,7 @@ export default function Dashboard() {
     const fetchRecentExchanges = async () => {
       try {
         const resp = await api.users.getMyExchanges({ page: 1, page_size: 5 });
-        const rawList = Array.isArray(resp) ? resp : (isObject(resp) && Array.isArray(resp.data)) ? resp.data : [];
+        const rawList = Array.isArray(resp) ? resp : [];
         const mapped: RecentExchange[] = (rawList as unknown[])
           .filter(isBackendExchangeListItem)
           .map((e) => ({

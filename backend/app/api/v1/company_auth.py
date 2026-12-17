@@ -3,6 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from typing import Optional
+from uuid import UUID
 from datetime import datetime, timedelta
 import traceback
 import logging
@@ -163,6 +164,8 @@ async def register_company(
             session_info=session_info
         )
     
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error en registro de empresa: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")
@@ -261,11 +264,10 @@ async def refresh_company_token(
     
     try:
         # Verificar refresh token
-        payload = verify_token(refresh_data.refresh_token)
-        company_id = payload.get("sub")
-        token_type = payload.get("type")
+        payload = verify_token(refresh_data.refresh_token, "refresh")
+        company_id = payload.get("sub") if payload else None
         
-        if not company_id or token_type != "company":
+        if not company_id:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token inválido"
@@ -287,7 +289,7 @@ async def refresh_company_token(
             )
         
         # Buscar empresa
-        company_stmt = select(Company).where(Company.id == company_id)
+        company_stmt = select(Company).where(Company.id == UUID(company_id))
         result = await db.execute(company_stmt)
         company = result.scalar_one_or_none()
         
@@ -309,27 +311,19 @@ async def refresh_company_token(
         await db.commit()
         await db.refresh(session)
         
-        company_dict = {
-            "id": str(company.id),
-            "email": company.email,
-            "username": company.username,
-            "company_name": company.company_name,
-            "is_active": company.is_active,
-            "email_verified": company.email_verified
-        }
-        
         return CompanyTokenRefreshResponse(
             access_token=new_access_token,
             refresh_token=new_refresh_token,
             token_type="bearer",
-            expires_in=3600,
-            company=company_dict
+            expires_in=3600
         )
         
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Token inválido: {str(e)}"
+            detail="Token inválido"
         )
 
 
@@ -470,7 +464,7 @@ async def logout_company(
     """Cerrar sesión de empresa"""
     
     try:
-        if logout_data.logout_all_devices:
+        if logout_data.all_sessions:
             # Revocar todas las sesiones de la empresa
             session_stmt = select(CompanySession).where(
                 CompanySession.company_id == current_company.id,
@@ -525,8 +519,10 @@ async def logout_company(
                 sessions_closed=1
             )
     
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error al cerrar sesión: {str(e)}"
+            detail="Error al cerrar sesión"
         )

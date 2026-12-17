@@ -6,7 +6,9 @@ import { Notification } from '@/types';
 import { useAuth } from '@/hooks/useAuth';
 
 export const useNotifications = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, userType, loading: authLoading } = useAuth();
+  // El backend solo maneja notificaciones de usuarios, no de empresas
+  const userId = userType === 'user' ? user?.id : undefined;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,38 +20,8 @@ export const useNotifications = () => {
     totalPages: 0
   });
 
-  type NotificationSearchResponse = {
-    notifications: Array<{
-      id: string;
-      title: string;
-      message: string;
-      notification_type: string;
-      priority: string;
-      is_read: boolean;
-      action_url?: string;
-      action_text?: string;
-      created_at: string;
-      priority_display: string;
-      type_display: string;
-      time_ago: string;
-    }>;
-    total: number;
-    page: number;
-    page_size: number;
-    total_pages: number;
-    has_next: boolean;
-    has_prev: boolean;
-    unread_count: number;
-    high_priority_count: number;
-    expired_count: number;
-  };
-
   const fetchNotifications = useCallback(async (page: number = 1, filters?: Record<string, string | number | boolean>) => {
-    // No hacer petición si el usuario no está autenticado o no hay token
-    const token = localStorage.getItem('access_token');
-    if (!user || authLoading || !token) {
-      return;
-    }
+    if (!userId || authLoading) return;
     
     try {
       setLoading(true);
@@ -57,11 +29,11 @@ export const useNotifications = () => {
       
       const params = {
         page,
-        limit: pagination?.limit ?? 20,
+        page_size: 20,
         ...filters
       };
 
-      const response: NotificationSearchResponse = await api.notifications.list(params);
+      const response = await api.notifications.list(params);
       const items: Notification[] = response.notifications.map(n => {
         const t = typeof n.notification_type === 'string' ? n.notification_type.toLowerCase() : '';
         let type: Notification['type'] = 'system';
@@ -72,7 +44,7 @@ export const useNotifications = () => {
         else if (t.includes('message')) type = 'new_message';
         return {
           id: n.id,
-          userId: user?.id || '',
+          userId,
           type,
           title: n.title,
           message: n.message,
@@ -99,14 +71,13 @@ export const useNotifications = () => {
         totalPages: response.total_pages ?? (prev?.totalPages ?? 0)
       }));
 
-      const unread = items.filter(n => n.read === false).length;
-      setUnreadCount(unread);
+      setUnreadCount(response.unread_count);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al cargar notificaciones');
     } finally {
       setLoading(false);
     }
-  }, [pagination?.limit, user, authLoading]);
+  }, [userId, authLoading]);
 
   const markAsRead = async (id: string) => {
     try {
@@ -156,18 +127,15 @@ export const useNotifications = () => {
   };
 
   useEffect(() => {
-    // Solo cargar notificaciones si el usuario está autenticado y hay token
-    const token = localStorage.getItem('access_token');
-    if (user && !authLoading && token) {
+    if (userId && !authLoading) {
       fetchNotifications();
-    } else if ((!user || !token) && !authLoading) {
-      // Limpiar estado si no hay usuario o token
+    } else if (!authLoading) {
       setNotifications([]);
       setUnreadCount(0);
       setLoading(false);
       setError(null);
     }
-  }, [user, authLoading, fetchNotifications]);
+  }, [userId, authLoading, fetchNotifications]);
 
   return {
     notifications,

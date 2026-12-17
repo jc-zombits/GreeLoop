@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.5.0 (2026-12-17)
+
+### Frontend
+- **Sesión única** (`lib/session.ts`): todos los tokens se leen y guardan en un solo sitio. `apiClient` renueva el token al caducar (una sola renovación aunque fallen varias peticiones a la vez) y, si la sesión ya no es válida, lleva al login y vuelve después a la página que se quería abrir.
+- **Sin datos simulados en el flujo principal:** explorar, categorías, ítems, intercambios, mensajes, comunidad, perfil y perfil público usan `apiClient` y datos reales.
+- **Intercambios:** proponer (con diferencia en efectivo), aceptar, rechazar, acordar y confirmar el encuentro, marcar como realizado y cancelar desde la página del intercambio.
+- **Chat:** conversación por persona con aviso del intercambio relacionado; consulta mensajes nuevos cada 5 segundos.
+- Formulario de ítems compartido entre publicar y editar. Se quitó el campo de etiquetas, que el backend no guardaba.
+- Corregidos los contadores de intercambios del dashboard y la edición del perfil.
+- `npm run build` vuelve a funcionar (faltaban límites `Suspense` en `/auth`, `/auth/reset-password` y `/exchanges/new`).
+- Eliminados los hooks `useExchanges` y `useRatings`, que ninguna página usaba.
+
+### Backend
+- Las categorías por defecto se crean al arrancar si no existe ninguna.
+- Las rutas raíz responden con y sin barra final, sin redirección 307 (que rompía las peticiones a través del proxy de Next).
+- `/company-auth/refresh` y `/company-auth/logout` corregidos.
+- Registrar un email o usuario repetido devuelve 400 con el motivo (antes 500).
+- `/messages/conversation/{user_id}`: la página 1 trae los mensajes más recientes.
+- La diferencia en efectivo se guarda como texto (PostgreSQL rechazaba el número) y la fecha del encuentro en UTC.
+- `/users/me/items` ya no incluye ítems eliminados; `/users/me/exchanges` muestra los títulos y el usuario correctos.
+
+### Notas de despliegue
+- Sin migraciones de base de datos. Las sesiones abiertas deberán iniciar sesión de nuevo.
+
 ## v0.4.0 (2026-12-10)
 
 ### Seguridad
@@ -31,7 +55,7 @@
 ### Notas de despliegue
 - Sin migraciones de base de datos.
 - Definir `FRONTEND_URL` en producción para que los enlaces de los correos apunten al dominio correcto.
-- El frontend debe adaptarse a que las acciones de intercambio devuelven el intercambio completo (pendiente).
+- El frontend debe adaptarse a que las acciones de intercambio devuelven el intercambio completo (hecho en v0.5.0).
 
 ## v0.3.0 (2025-10-06)
 

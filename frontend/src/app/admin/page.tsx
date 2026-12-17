@@ -59,11 +59,11 @@ export default function AdminPage() {
     const backendToLabel: Record<AdminStatusCode, ItemStatus> = {
       AVAILABLE: 'Disponible',
       INACTIVE: 'Inactivo',
-      RESERVED: 'En intercambio',
+      RESERVED: 'Reservado',
       EXCHANGED: 'Intercambiado',
     };
     if (typeof status === 'string') {
-      if ((['Disponible', 'En intercambio', 'Intercambiado', 'Inactivo'] as const).includes(status as ItemStatus)) {
+      if ((['Disponible', 'Reservado', 'Intercambiado', 'Inactivo'] as const).includes(status as ItemStatus)) {
         return status as ItemStatus;
       }
       if ((['AVAILABLE', 'INACTIVE', 'RESERVED', 'EXCHANGED'] as const).includes(status as AdminStatusCode)) {

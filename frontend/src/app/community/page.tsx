@@ -5,75 +5,11 @@ import { Users, MessageCircle, TrendingUp, Award, MapPin, Calendar, Star, Heart,
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
-import { API_BASE_URL } from '@/lib/constants';
-
-interface AuthUser {
-  name: string;
-  avatar: string;
-}
-
-type PostType = 'success_story' | 'tip' | 'general';
-type MediaType = 'none' | 'image' | 'video';
-
-interface FeedAuthor {
-  id: string;
-  actor_type: 'user' | 'company';
-  name: string;
-  username: string;
-  avatar: string;
-  location: string;
-}
-
-interface FeedPost {
-  id: string;
-  title?: string | null;
-  content: string;
-  post_type: PostType;
-  media_type: MediaType;
-  media_url?: string | null;
-  author: FeedAuthor;
-  likes_count: number;
-  comments_count: number;
-  shares_count: number;
-  created_at: string;
-  is_liked: boolean;
-}
-
-interface FeedComment {
-  id: string;
-  post_id: string;
-  author: FeedAuthor;
-  content: string;
-  created_at: string;
-}
-
-// Simulamos el estado de autenticación - en una app real esto vendría del contexto de auth
-const useAuth = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isCommunityMember, setIsCommunityMember] = useState(false);
-  
-  useEffect(() => {
-    // Verificar si hay token en localStorage
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      setIsAuthenticated(true);
-      // En una app real, aquí decodificarías el token para obtener la info del usuario
-      setUser({ name: 'Usuario Actual', avatar: '/api/placeholder/40/40' });
-      
-      // Verificar si ya es miembro de la comunidad
-      const communityMembership = localStorage.getItem('communityMember');
-      setIsCommunityMember(communityMembership === 'true');
-    }
-  }, []);
-  
-  const joinCommunity = () => {
-    setIsCommunityMember(true);
-    localStorage.setItem('communityMember', 'true');
-  };
-  
-  return { isAuthenticated, user, isCommunityMember, joinCommunity };
-};
+import { Avatar } from '@/components/ui/Avatar';
+import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/api';
+import { errorMessage } from '@/lib/mappers';
+import type { FeedComment, FeedMediaType as MediaType, FeedPost, FeedPostType as PostType } from '@/types/api';
 
 interface CommunityStats {
   totalUsers: number;
@@ -92,19 +28,12 @@ interface TopUser {
   joinDate: string;
 }
 
-interface ApiUser {
-  id: string;
-  name: string;
-  username: string;
-  avatar: string;
-  location: string;
-  total_exchanges: number;
-  rating: number;
-  join_date: string;
-}
+const MEMBER_KEY = 'communityMember';
 
 const CommunityPage: React.FC = () => {
-  const { isAuthenticated, isCommunityMember, joinCommunity } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const isAuthenticated = !!user;
+  const [isCommunityMember, setIsCommunityMember] = useState(false);
   const [stats, setStats] = useState<CommunityStats | null>(null);
   const [topUsers, setTopUsers] = useState<TopUser[]>([]);
   const [communityPosts, setCommunityPosts] = useState<FeedPost[]>([]);
@@ -125,33 +54,34 @@ const CommunityPage: React.FC = () => {
   const [commentsByPostId, setCommentsByPostId] = useState<Record<string, FeedComment[]>>({});
   const [commentDraftByPostId, setCommentDraftByPostId] = useState<Record<string, string>>({});
 
+  // La membresía todavía es una preferencia local; no existe en el backend
+  useEffect(() => {
+    setIsCommunityMember(localStorage.getItem(MEMBER_KEY) === 'true');
+  }, []);
+
+  const joinCommunity = () => {
+    setIsCommunityMember(true);
+    localStorage.setItem(MEMBER_KEY, 'true');
+  };
+
   useEffect(() => {
     const fetchCommunityData = async () => {
       try {
         setLoading(true);
         
-        // Obtener estadísticas de la comunidad desde la API
-        const statsResponse = await fetch(`${API_BASE_URL}/api/v1/community/stats`);
-        if (!statsResponse.ok) {
-          throw new Error('Error al obtener estadísticas de la comunidad');
-        }
-        const statsData = await statsResponse.json();
-        
+        const [statsData, usersData, feed] = await Promise.all([
+          api.community.getStats(),
+          api.community.getTopUsers(),
+          api.community.getFeed()
+        ]);
+
         const communityStats: CommunityStats = {
           totalUsers: statsData.total_users,
           totalExchanges: statsData.total_exchanges,
           itemsSaved: statsData.items_saved,
           co2Reduced: statsData.co2_reduced
         };
-
-        // Obtener usuarios destacados desde la API
-        const usersResponse = await fetch(`${API_BASE_URL}/api/v1/community/top-users?limit=10`);
-        if (!usersResponse.ok) {
-          throw new Error('Error al obtener usuarios destacados');
-        }
-        const usersData = await usersResponse.json();
-        
-        const topUsers: TopUser[] = usersData.users.map((user: ApiUser) => ({
+        const topUsers: TopUser[] = usersData.users.map(user => ({
           id: user.id,
           name: user.name,
           avatar: user.avatar,
@@ -160,23 +90,10 @@ const CommunityPage: React.FC = () => {
           rating: user.rating,
           joinDate: user.join_date
         }));
-
-        const token = localStorage.getItem('access_token');
-        const postsResponse = await fetch(`${API_BASE_URL}/api/v1/community/feed?page=1&page_size=10`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined
-        });
-        let communityPosts: FeedPost[] = [];
-
-        if (postsResponse.ok) {
-          const postsData = await postsResponse.json();
-          communityPosts = postsData.posts as FeedPost[];
-        } else {
-          console.warn('No se pudieron cargar los posts de la comunidad');
-        }
         
         setStats(communityStats);
         setTopUsers(topUsers);
-        setCommunityPosts(communityPosts);
+        setCommunityPosts(feed.posts);
       } catch (error) {
         console.error('Error fetching community data:', error);
       } finally {
@@ -184,8 +101,9 @@ const CommunityPage: React.FC = () => {
       }
     };
 
-    fetchCommunityData();
-  }, []);
+    // Esperar la sesión: el feed indica qué publicaciones ya me gustaron
+    if (!authLoading) fetchCommunityData();
+  }, [authLoading]);
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,42 +111,24 @@ const CommunityPage: React.FC = () => {
     
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(`${API_BASE_URL}/api/v1/community/feed`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          title: newPost.title || null,
-          content: newPost.content,
-          post_type: newPost.post_type,
-          media_type: newPost.media_type,
-          media_url: newPost.media_type === 'none' ? null : (newPost.media_url || null)
-        })
+      const created = await api.community.createPost({
+        title: newPost.title || null,
+        content: newPost.content,
+        post_type: newPost.post_type,
+        media_type: newPost.media_type,
+        media_url: newPost.media_type === 'none' ? null : (newPost.media_url || null)
       });
-      
-      if (response.ok) {
-        const created = (await response.json()) as FeedPost;
-        setCommunityPosts(prev => [created, ...prev]);
-        
-        // Resetear formulario
-        setNewPost({
-          title: '',
-          content: '',
-          post_type: 'general',
-          media_type: 'none',
-          media_url: ''
-        });
-        setShowCreateForm(false);
-      } else {
-        console.error('Error al crear el post');
-        alert('Error al crear el post. Por favor, intenta de nuevo.');
-      }
+      setCommunityPosts(prev => [created, ...prev]);
+      setNewPost({
+        title: '',
+        content: '',
+        post_type: 'general',
+        media_type: 'none',
+        media_url: ''
+      });
+      setShowCreateForm(false);
     } catch (error) {
-      console.error('Error creating post:', error);
-      alert('Error al crear el post. Por favor, intenta de nuevo.');
+      alert(errorMessage(error, 'Error al crear el post. Por favor, intenta de nuevo.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -265,16 +165,9 @@ const CommunityPage: React.FC = () => {
 
   const toggleLike = async (postId: string) => {
     if (!isAuthenticated) return;
-    const token = localStorage.getItem('access_token');
-    if (!token) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/community/feed/${postId}/like`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as { liked: boolean; likes_count: number };
+      const data = await api.community.toggleLike(postId);
       setCommunityPosts(prev =>
         prev.map(p =>
           p.id === postId ? { ...p, is_liked: data.liked, likes_count: data.likes_count } : p
@@ -300,9 +193,7 @@ const CommunityPage: React.FC = () => {
     }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/community/feed/${postId}/share`, { method: 'POST' });
-      if (!res.ok) return;
-      const data = (await res.json()) as { shares_count: number };
+      const data = await api.community.share(postId);
       setCommunityPosts(prev => prev.map(p => (p.id === postId ? { ...p, shares_count: data.shares_count } : p)));
     } catch {
     }
@@ -315,9 +206,7 @@ const CommunityPage: React.FC = () => {
     if (commentsByPostId[next]) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/community/feed/${postId}/comments?page=1&page_size=50`);
-      if (!res.ok) return;
-      const data = (await res.json()) as { comments: FeedComment[] };
+      const data = await api.community.getComments(postId);
       setCommentsByPostId(prev => ({ ...prev, [postId]: data.comments || [] }));
     } catch {
     }
@@ -325,23 +214,12 @@ const CommunityPage: React.FC = () => {
 
   const submitComment = async (postId: string) => {
     if (!isAuthenticated) return;
-    const token = localStorage.getItem('access_token');
-    if (!token) return;
 
     const content = (commentDraftByPostId[postId] || '').trim();
     if (!content) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/community/feed/${postId}/comments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ content })
-      });
-      if (!res.ok) return;
-      const created = (await res.json()) as FeedComment;
+      const created = await api.community.addComment(postId, content);
       setCommentsByPostId(prev => ({ ...prev, [postId]: [...(prev[postId] || []), created] }));
       setCommentDraftByPostId(prev => ({ ...prev, [postId]: '' }));
       setCommunityPosts(prev => prev.map(p => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
@@ -555,11 +433,7 @@ const CommunityPage: React.FC = () => {
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex items-center space-x-3">
-                        <img
-                          src={post.author.avatar}
-                          alt={post.author.name}
-                          className="h-10 w-10 rounded-full object-cover"
-                        />
+                        <Avatar src={post.author.avatar} name={post.author.name} />
                         <div>
                           <div className="font-semibold text-gray-900">
                             {post.author.name}{' '}
@@ -630,7 +504,7 @@ const CommunityPage: React.FC = () => {
                         <div className="space-y-3">
                           {(commentsByPostId[post.id] || []).map((c) => (
                             <div key={c.id} className="flex items-start gap-3">
-                              <img src={c.author.avatar} alt={c.author.name} className="h-8 w-8 rounded-full object-cover" />
+                              <Avatar src={c.author.avatar} name={c.author.name} className="h-8 w-8 text-sm" />
                               <div className="flex-1">
                                 <div className="text-sm text-gray-900">
                                   <span className="font-semibold">{c.author.name}</span>{' '}
@@ -690,11 +564,7 @@ const CommunityPage: React.FC = () => {
                   <CardContent className="pt-4">
                     <div className="flex items-center space-x-3">
                       <div className="relative">
-                        <img
-                          src={user.avatar}
-                          alt={user.name}
-                          className="h-12 w-12 rounded-full object-cover"
-                        />
+                        <Avatar src={user.avatar} name={user.name} className="h-12 w-12" />
                         <div className="absolute -top-1 -right-1 w-6 h-6 bg-green-600 text-white text-xs rounded-full flex items-center justify-center font-bold">
                           {index + 1}
                         </div>

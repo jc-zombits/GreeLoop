@@ -191,7 +191,7 @@ async def search_items(
         filters.append(Item.owner_id != current_user.id)
     
     query = (
-        select(Item, User.username, User.reputation_score, User.city, User.state,
+        select(Item, User.username, User.reputation_score,
                Category.name, Category.icon, Category.color)
         .join(User, Item.owner_id == User.id)
         .join(Category, Item.category_id == Category.id)
@@ -243,7 +243,7 @@ async def search_items(
     # Procesar los resultados para crear objetos ItemListItem
     items = []
     for row in raw_items:
-        item, username, reputation_score, city, state, category_name, category_icon, category_color = row
+        item, username, reputation_score, category_name, category_icon, category_color = row
         
         # Obtener imagen principal
         primary_image_query = select(ItemImage.image_url).filter(
@@ -258,8 +258,8 @@ async def search_items(
             title=item.title,
             condition=item.condition,
             estimated_value=item.estimated_value,
-            city=city,
-            state=state,
+            city=item.location_description,
+            state=None,
             status=item.status,
             view_count=item.views_count,
             interest_count=item.favorites_count,
@@ -270,8 +270,8 @@ async def search_items(
             category_name=category_name,
             category_icon=category_icon,
             category_color=category_color,
-            condition_display=item.condition.value.replace('_', ' ').title(),
-            status_display=item.status.value.replace('_', ' ').title()
+            condition_display=item.condition_display,
+            status_display=item.status_display
         )
         items.append(item_data)
     
@@ -290,7 +290,7 @@ async def search_items(
         suggested_categories = [{
             "id": str(cat.id),
             "name": cat.name,
-            "item_count": cat.item_count
+            "item_count": cat.items_count
         } for cat in categories]
     
     # Obtener ciudades cercanas
@@ -430,8 +430,8 @@ def item_list_item(item: Item) -> ItemListItem:
         title=item.title,
         condition=item.condition,
         estimated_value=item.estimated_value,
-        city=owner.city if owner else None,
-        state=owner.state if owner else None,
+        city=item.location_description,
+        state=None,
         status=item.status,
         view_count=item.views_count or 0,
         interest_count=item.favorites_count or 0,

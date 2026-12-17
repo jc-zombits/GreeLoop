@@ -1,18 +1,19 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin, Building2, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/hooks/useAuth';
+import { safeRedirect } from '@/lib/routes';
 import Link from 'next/link';
 import { ErrorModal } from '@/components/ui/ErrorModal';
 
 type AuthMode = 'login' | 'register';
 type UserType = 'user' | 'company';
 
-export default function Auth() {
+function AuthContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, register, loading } = useAuth();
@@ -172,7 +173,8 @@ export default function Auth() {
       if (loginForm.user_type === 'company') {
         router.replace('/company-dashboard');
       } else {
-        router.replace('/dashboard');
+        // El middleware deja en ?redirect= la página que se quería abrir
+        router.replace(safeRedirect(searchParams.get('redirect')) ?? '/dashboard');
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -219,7 +221,8 @@ export default function Auth() {
       if (userType === 'company') {
         router.replace('/company-dashboard');
       } else {
-        router.replace('/dashboard');
+        // El middleware deja en ?redirect= la página que se quería abrir
+        router.replace(safeRedirect(searchParams.get('redirect')) ?? '/dashboard');
       }
     } catch (err) {
       console.error('Register error:', err);
@@ -640,5 +643,13 @@ export default function Auth() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Auth() {
+  return (
+    <Suspense>
+      <AuthContent />
+    </Suspense>
   );
 }

@@ -1,251 +1,74 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, MessageCircle, Plus, User, ArrowRight, Users } from 'lucide-react';
+import { Search, MessageCircle, Plus, ArrowRight, Users } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-
-interface Conversation {
-  id: string;
-  otherUser: {
-    id: number;
-    name: string;
-    username: string;
-    avatar?: string;
-    isOnline: boolean;
-  };
-  lastMessage: {
-    content: string;
-    createdAt: string;
-    senderId: number;
-  };
-  unreadCount: number;
-  exchangeInfo?: {
-    id: number;
-    status: string;
-    itemName: string;
-  };
-}
+import { Modal } from '@/components/ui/Modal';
+import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/api';
+import { errorMessage, exchangeStatus } from '@/lib/mappers';
+import type { ApiConversation, ApiUserListItem } from '@/types/api';
 
 export default function ConversationsPage() {
   const router = useRouter();
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const { user } = useAuth();
+  const [conversations, setConversations] = useState<ApiConversation[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showNewChatModal, setShowNewChatModal] = useState(false);
   const [searchUsers, setSearchUsers] = useState('');
-  const [foundUsers, setFoundUsers] = useState<{
-    id: number;
-    name: string;
-    username: string;
-    email: string;
-    isOnline: boolean;
-  }[]>([]);
+  const [foundUsers, setFoundUsers] = useState<ApiUserListItem[]>([]);
   const [searchingUsers, setSearchingUsers] = useState(false);
-  const [currentUserId] = useState(1); // Simular usuario actual
 
   useEffect(() => {
-    const fetchConversations = async () => {
-    try {
-      setLoading(true);
-      
-      // Obtener conversaciones reales de la API
-      const response = await fetch('/api/v1/messages/conversations', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error('Error al obtener conversaciones');
-      }
-      
-      const data = await response.json();
-      
-      interface ApiConversation {
-        id: string;
-        other_user: { id: number; name: string; username: string; avatar?: string; is_online?: boolean };
-        last_message: { content: string; created_at: string; sender_id: number };
-        unread_count?: number;
-        exchange_info?: { id: number; status: string; item_name: string };
-      }
-      const apiConversations: Conversation[] = (data.conversations as ApiConversation[]).map((conv) => ({
-        id: conv.id,
-        otherUser: {
-          id: conv.other_user.id,
-          name: conv.other_user.name,
-          username: conv.other_user.username,
-          avatar: conv.other_user.avatar || '/api/placeholder/40/40',
-          isOnline: conv.other_user.is_online || false
-        },
-        lastMessage: {
-          content: conv.last_message.content,
-          createdAt: conv.last_message.created_at,
-          senderId: conv.last_message.sender_id
-        },
-        unreadCount: conv.unread_count || 0,
-        exchangeInfo: conv.exchange_info ? {
-          id: conv.exchange_info.id,
-          status: conv.exchange_info.status,
-          itemName: conv.exchange_info.item_name
-        } : undefined
-      }));
-        
-        setConversations(apiConversations);
-      } catch (error) {
-        console.error('Error fetching conversations:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchConversations();
+    api.messages
+      .getConversations()
+      .then((data) => setConversations(data.conversations))
+      .catch((err) => setError(errorMessage(err, 'Error al cargar las conversaciones')))
+      .finally(() => setLoading(false));
   }, []);
 
-  // Función para buscar usuarios
-  const searchForUsers = async (query: string) => {
-    if (!query.trim()) {
+  // Buscar usuarios cuando se deja de escribir
+  useEffect(() => {
+    const query = searchUsers.trim();
+    if (!query) {
       setFoundUsers([]);
+      setSearchingUsers(false);
       return;
     }
-
+    let active = true;
     setSearchingUsers(true);
-    try {
-      // Buscar usuarios reales en la API
-       const response = await fetch(`/api/v1/users/search?query=${encodeURIComponent(query)}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error('Error al buscar usuarios');
-      }
-      
-      const data = await response.json();
-      
-      interface ApiUser {
-        id: number;
-        name: string;
-        username: string;
-        email: string;
-        avatar?: string;
-        is_online?: boolean;
-      }
-      const apiUsers = (data.users as ApiUser[]).map((user) => ({
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        email: user.email,
-        avatar: user.avatar || '/api/placeholder/40/40',
-        isOnline: user.is_online || false
-      }));
-
-      setFoundUsers(apiUsers);
-    } catch (error) {
-      console.error('Error searching users:', error);
-    } finally {
-      setSearchingUsers(false);
-    }
-  };
-
-  // Función para iniciar un nuevo chat
-  const startNewChat = async (userId: number) => {
-    try {
-      // Verificar si ya existe una conversación con este usuario
-      const existingConv = conversations.find(conv => conv.otherUser.id === userId);
-      
-      if (existingConv) {
-        // Si ya existe, ir directamente al chat
-        router.push(`/messages/chat?user_id=${userId}`);
-      } else {
-        // Si no existe, crear una nueva conversación
-        const response = await fetch('/api/v1/messages/conversations', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ other_user_id: userId })
-        });
-        
-        if (!response.ok) {
-          throw new Error('Error al crear conversación');
-        }
-        
-        // Ir al chat
-        router.push(`/messages/chat?user_id=${userId}`);
-      }
-    } catch (error) {
-      console.error('Error starting chat:', error);
-    } finally {
-      setShowNewChatModal(false);
-    }
-  };
-
-  // Efecto para buscar usuarios cuando cambia el texto de búsqueda
-  useEffect(() => {
     const timeoutId = setTimeout(() => {
-      searchForUsers(searchUsers);
+      api.users
+        .search(query)
+        .then((data) => active && setFoundUsers(data.users.filter((found) => found.id !== user?.id)))
+        .catch(() => active && setFoundUsers([]))
+        .finally(() => active && setSearchingUsers(false));
     }, 300);
 
-    return () => clearTimeout(timeoutId);
-  }, [searchUsers]);
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+    };
+  }, [searchUsers, user?.id]);
 
   const filteredConversations = conversations.filter(conv =>
-    conv.otherUser.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    conv.otherUser.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    conv.lastMessage.content.toLowerCase().includes(searchQuery.toLowerCase())
+    [conv.other_user.name, conv.other_user.username, conv.last_message?.content ?? '']
+      .some(text => text.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
-    
-    if (diffInHours < 24) {
-      return date.toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } else {
-      return date.toLocaleDateString('es-ES', {
-        day: '2-digit',
-        month: '2-digit'
-      });
-    }
+    return date.toDateString() === new Date().toDateString()
+      ? date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+      : date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'confirmed':
-        return 'bg-blue-100 text-blue-800';
-      case 'completed':
-        return 'bg-green-100 text-green-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'Pendiente';
-      case 'confirmed':
-        return 'Confirmado';
-      case 'completed':
-        return 'Completado';
-      default:
-        return status;
-    }
-  };
-
-  const totalUnread = conversations.reduce((sum, conv) => sum + conv.unreadCount, 0);
+  const totalUnread = conversations.reduce((sum, conv) => sum + conv.unread_count, 0);
 
   if (loading) {
     return (
@@ -299,6 +122,7 @@ export default function ConversationsPage() {
 
       {/* Conversations List */}
       <div className="max-w-7xl mx-auto px-4 py-6">
+        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
         {filteredConversations.length === 0 ? (
           <div className="text-center py-12">
             <MessageCircle className="h-16 w-16 text-gray-300 mx-auto mb-4" />
@@ -323,192 +147,92 @@ export default function ConversationsPage() {
           </div>
         ) : (
           <div className="space-y-2">
-            {filteredConversations.map((conversation) => (
-              <Link
-                key={conversation.id}
-                href={`/messages/chat?user_id=${conversation.otherUser.id}${conversation.exchangeInfo ? `&exchange_id=${conversation.exchangeInfo.id}` : ''}`}
-                className="block"
-              >
-                <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4 flex-1">
-                      {/* Avatar */}
-                      <div className="relative">
-                        <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
-                          <User className="h-6 w-6 text-gray-400" />
-                        </div>
-                        {conversation.otherUser.isOnline && (
-                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+            {filteredConversations.map((conversation) => {
+              const { other_user: other, exchange, last_message: last } = conversation;
+              return (
+                <Link
+                  key={conversation.conversation_id}
+                  href={`/messages/chat?user_id=${other.id}${exchange ? `&exchange_id=${exchange.id}` : ''}`}
+                  className="flex items-center gap-4 bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                >
+                  <Avatar src={other.avatar} name={other.name || other.username} className="h-12 w-12" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-medium text-gray-900 truncate">
+                        {other.name || other.username}
+                        <span className="ml-2 font-normal text-gray-500">@{other.username}</span>
+                      </h3>
+                      <div className="flex items-center gap-2">
+                        {conversation.unread_count > 0 && (
+                          <span className="bg-green-600 text-white text-xs font-medium px-2 py-1 rounded-full">
+                            {conversation.unread_count}
+                          </span>
                         )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-1">
-                          <h3 className="text-sm font-medium text-gray-900 truncate">
-                            {conversation.otherUser.name}
-                          </h3>
-                          <div className="flex items-center space-x-2">
-                            {conversation.unreadCount > 0 && (
-                              <span className="bg-green-600 text-white text-xs font-medium px-2 py-1 rounded-full">
-                                {conversation.unreadCount}
-                              </span>
-                            )}
-                            <span className="text-xs text-gray-500">
-                              {formatTime(conversation.lastMessage.createdAt)}
-                            </span>
-                          </div>
-                        </div>
-                        
-                        <p className="text-sm text-gray-600 truncate mb-2">
-                          @{conversation.otherUser.username}
-                        </p>
-                        
-                        {/* Exchange Info */}
-                        {conversation.exchangeInfo && (
-                          <div className="flex items-center space-x-2 mb-2">
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(conversation.exchangeInfo.status)}`}>
-                              {getStatusText(conversation.exchangeInfo.status)}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {conversation.exchangeInfo.itemName}
-                            </span>
-                          </div>
-                        )}
-                        
-                        {/* Last Message */}
-                        <p className="text-sm text-gray-700 truncate">
-                          {conversation.lastMessage.senderId === currentUserId ? 'Tú: ' : ''}
-                          {conversation.lastMessage.content}
-                        </p>
+                        <span className="text-xs text-gray-500">{formatTime(conversation.updated_at)}</span>
                       </div>
                     </div>
-                    
-                    <ArrowRight className="h-5 w-5 text-gray-400 ml-4" />
+                    {exchange && (
+                      <span className={`inline-block my-1 px-2 py-1 rounded-full text-xs font-medium ${exchangeStatus(exchange.status).className}`}>
+                        Intercambio: {exchangeStatus(exchange.status).label}
+                      </span>
+                    )}
+                    {last && (
+                      <p className="text-sm text-gray-700 truncate">
+                        {last.sender_id === user?.id ? 'Tú: ' : ''}
+                        {last.content}
+                      </p>
+                    )}
                   </div>
-                </div>
-              </Link>
-            ))}
+                  <ArrowRight className="h-5 w-5 text-gray-400" />
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* New Chat Modal */}
-      {showNewChatModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Nuevo chat</h2>
-              <button
-                onClick={() => setShowNewChatModal(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                ×
-              </button>
-            </div>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Buscar usuario
-                </label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Nombre de usuario o email..."
-                    value={searchUsers}
-                    onChange={(e) => setSearchUsers(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-              
-              {/* Resultados de búsqueda */}
-              <div className="max-h-64 overflow-y-auto">
-                {searchingUsers ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-2"></div>
-                    <p className="text-sm text-gray-500">Buscando usuarios...</p>
-                  </div>
-                ) : foundUsers.length > 0 ? (
-                  <div className="space-y-2">
-                    {foundUsers.map((user) => (
-                      <div
-                        key={user.id}
-                        onClick={() => startNewChat(user.id)}
-                        className="flex items-center space-x-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors"
-                      >
-                        <div className="relative">
-                          <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                            <User className="h-5 w-5 text-gray-400" />
-                          </div>
-                          {user.isOnline && (
-                            <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
-                            {user.name}
-                          </p>
-                          <p className="text-xs text-gray-500 truncate">
-                            @{user.username} • {user.email}
-                          </p>
-                        </div>
-                        <div className="text-xs text-gray-400">
-                          {user.isOnline ? 'En línea' : 'Desconectado'}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : searchUsers.trim() ? (
-                  <div className="text-center py-8">
-                    <Users className="h-12 w-12 text-gray-300 mx-auto mb-2" />
-                    <p className="text-sm text-gray-500">
-                      No se encontraron usuarios
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Intenta con otros términos de búsqueda
-                    </p>
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Users className="h-12 w-12 text-gray-300 mx-auto mb-2" />
-                    <p className="text-sm text-gray-500">
-                      Escribe para buscar usuarios
-                    </p>
-                  </div>
-                )}
-              </div>
-              
-              <div className="flex space-x-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowNewChatModal(false);
-                    setSearchUsers('');
-                    setFoundUsers([]);
-                  }}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
-                <Button 
-                  className="flex-1" 
-                  disabled={foundUsers.length === 0}
-                  onClick={() => {
-                    if (foundUsers.length === 1) {
-                      startNewChat(foundUsers[0].id);
-                    }
-                  }}
-                >
-                  {foundUsers.length === 1 ? 'Iniciar chat' : 'Selecciona un usuario'}
-                </Button>
-              </div>
-            </div>
-          </div>
+      <Modal isOpen={showNewChatModal} onClose={() => setShowNewChatModal(false)} title="Nuevo chat">
+        <div className="relative mb-4">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <input
+            type="search"
+            aria-label="Buscar usuario"
+            autoFocus
+            placeholder="Nombre o nombre de usuario..."
+            value={searchUsers}
+            onChange={(e) => setSearchUsers(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          />
         </div>
-      )}
+        <div className="max-h-64 overflow-y-auto space-y-2">
+          {foundUsers.map((found) => (
+            <button
+              key={found.id}
+              type="button"
+              onClick={() => router.push(`/messages/chat?user_id=${found.id}`)}
+              className="w-full flex items-center gap-3 p-3 text-left rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <Avatar src={found.avatar_url} name={found.full_name || found.username} />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-gray-900 truncate">{found.full_name || found.username}</span>
+                <span className="block text-xs text-gray-500 truncate">@{found.username}</span>
+              </span>
+            </button>
+          ))}
+          {foundUsers.length === 0 && (
+            <div className="text-center py-8">
+              <Users className="h-12 w-12 text-gray-300 mx-auto mb-2" />
+              <p className="text-sm text-gray-500">
+                {searchingUsers
+                  ? 'Buscando usuarios...'
+                  : searchUsers.trim()
+                    ? 'No se encontraron usuarios'
+                    : 'Escribe para buscar usuarios'}
+              </p>
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

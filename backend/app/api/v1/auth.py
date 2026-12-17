@@ -172,6 +172,8 @@ async def register(
             "session_info": session_info
         }
     
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error en registro de usuario: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")

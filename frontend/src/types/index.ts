@@ -1,3 +1,5 @@
+import type { ApiItemCondition } from './api';
+
 // User types
 export interface User {
   id: string;
@@ -85,78 +87,34 @@ export interface Item {
   name: string;
   description: string;
   category: string;
-  condition: ItemCondition;
+  categoryId: string;
+  /** Texto para mostrar */
+  condition: string;
+  /** Valor del enum del backend */
+  conditionCode: ApiItemCondition;
   estimatedValue?: number;
   location: string;
-  tags: string[];
   images: string[];
   ownerId: string;
   owner: User;
-  status: ItemStatus;
+  /** Texto para mostrar */
+  status: string;
   createdAt: string;
   updatedAt: string;
   views: number;
   likes: number;
 }
 
-export type ItemCondition = 'Nuevo' | 'Como nuevo' | 'Muy bueno' | 'Bueno' | 'Aceptable';
-export type ItemStatus = 'Disponible' | 'En intercambio' | 'Intercambiado' | 'Inactivo';
-
-// Exchange types
-export interface Exchange {
-  id: string;
-  initiatorId: string;
-  initiator: User;
-  receiverId: string;
-  receiver: User;
-  initiatorItems: Item[];
-  receiverItems: Item[];
-  status: ExchangeStatus;
-  messages: Message[];
-  createdAt: string;
-  updatedAt: string;
-  completedAt?: string;
-  rating?: ExchangeRating;
-}
-
-export type ExchangeStatus = 
-  | 'Propuesta enviada'
-  | 'Propuesta recibida'
-  | 'En negociación'
-  | 'Aceptado'
-  | 'Rechazado'
-  | 'Completado'
-  | 'Cancelado';
-
-export interface ExchangeRating {
-  initiatorRating?: number;
-  receiverRating?: number;
-  initiatorComment?: string;
-  receiverComment?: string;
-}
-
-// Message types
-export interface Message {
-  id: string;
-  exchangeId: string;
-  senderId: string;
-  sender: User;
-  content: string;
-  type: MessageType;
-  createdAt: string;
-  readAt?: string;
-}
-
-export type MessageType = 'text' | 'image' | 'system';
+export type ItemStatus = 'Disponible' | 'Reservado' | 'Intercambiado' | 'Inactivo';
 
 // Category types
 export interface Category {
   id: string;
   name: string;
-  description: string;
-  icon: string;
+  slug: string;
+  icon: string | null;
+  color: string | null;
   itemCount: number;
-  subcategories?: Category[];
 }
 
 // Notification types
@@ -249,33 +207,6 @@ export interface CompanyRegisterForm {
   accept_terms: boolean;
   accept_privacy: boolean;
   collaboration_type?: string;
-}
-
-export interface ItemForm {
-  name: string;
-  description: string;
-  category: string;
-  condition: ItemCondition;
-  estimatedValue?: number;
-  location: string;
-  tags: string;
-}
-
-// Filter types
-export interface ItemFilters {
-  category?: string;
-  condition?: ItemCondition;
-  location?: string;
-  minValue?: number;
-  maxValue?: number;
-  search?: string;
-  sortBy?: 'newest' | 'oldest' | 'value_asc' | 'value_desc' | 'name';
-}
-
-export interface ExchangeFilters {
-  status?: ExchangeStatus;
-  search?: string;
-  sortBy?: 'newest' | 'oldest';
 }
 
 // Settings types

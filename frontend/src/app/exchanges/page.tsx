@@ -1,79 +1,57 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Search, ArrowUpDown, Clock, CheckCircle, XCircle, User, Package, MessageCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Search, ArrowUpDown, Clock, CheckCircle, XCircle, Package, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ItemImage } from '@/components/ui/ItemImage';
+import { Loading } from '@/components/ui/Loading';
+import api from '@/lib/api';
+import { errorMessage, exchangeStatus, formatDate } from '@/lib/mappers';
+import type { ApiExchangeListItem, ApiExchangeStatus } from '@/types/api';
 import Link from 'next/link';
 
-type ExchangeStatus = 'Pendiente confirmación' | 'En proceso' | 'Completado' | 'Cancelado';
-
-interface Exchange {
-  id: number;
-  myItem: {
-    name: string;
-    image: string;
-  };
-  theirItem: {
-    name: string;
-    image: string;
-  };
-  partner: {
-    name: string;
-    avatar: string;
-    rating: number;
-  };
-  status: ExchangeStatus;
-  createdAt: string;
-  lastMessage: string;
-  unreadMessages: number;
-  completedAt?: string;
-  cancelledAt?: string;
-}
-
-const exchanges: Exchange[] = [];
-
-const statusConfig = {
-  'Pendiente confirmación': {
-    color: 'bg-yellow-100 text-yellow-800',
-    icon: Clock
-  },
-  'En proceso': {
-    color: 'bg-blue-100 text-blue-800',
-    icon: ArrowUpDown
-  },
-  'Completado': {
-    color: 'bg-green-100 text-green-800',
-    icon: CheckCircle
-  },
-  'Cancelado': {
-    color: 'bg-red-100 text-red-800',
-    icon: XCircle
-  }
+// Grupos que se muestran en los contadores y en el filtro
+const GROUPS: Record<string, { label: string; icon: typeof Clock; color: string; statuses: ApiExchangeStatus[] }> = {
+  pending: { label: 'Pendientes', icon: Clock, color: 'text-yellow-600', statuses: ['pending', 'counter_offered'] },
+  active: { label: 'En proceso', icon: ArrowUpDown, color: 'text-blue-600', statuses: ['accepted', 'confirmed', 'in_progress', 'disputed'] },
+  completed: { label: 'Completados', icon: CheckCircle, color: 'text-green-600', statuses: ['completed'] },
+  cancelled: { label: 'Cancelados', icon: XCircle, color: 'text-red-600', statuses: ['cancelled', 'rejected'] }
 };
+
+const groupOf = (status: ApiExchangeStatus) =>
+  Object.keys(GROUPS).find(key => GROUPS[key].statuses.includes(status)) ?? 'active';
 
 export default function Exchanges() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('Todos');
-  const [exchangesList, setExchangesList] = useState<Exchange[]>(exchanges);
+  const [groupFilter, setGroupFilter] = useState('all');
+  const [exchanges, setExchanges] = useState<ApiExchangeListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleConfirmExchange = (exchangeId: number) => {
-    setExchangesList(prevExchanges => 
-      prevExchanges.map(exchange => 
-        exchange.id === exchangeId 
-          ? { ...exchange, status: 'Completado' as ExchangeStatus, completedAt: new Date().toISOString().split('T')[0] }
-          : exchange
-      )
-    );
-  };
+  const load = useCallback(async () => {
+    try {
+      setError(null);
+      const response = await api.exchanges.list({ page_size: 100 });
+      setExchanges(response.exchanges);
+    } catch (err) {
+      setError(errorMessage(err, 'Error al cargar los intercambios'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const filteredExchanges = exchangesList.filter(exchange => {
-    const matchesSearch = 
-      exchange.myItem.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exchange.theirItem.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exchange.partner.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'Todos' || exchange.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const term = searchTerm.toLowerCase();
+  const filteredExchanges = exchanges.filter(exchange =>
+    [exchange.requester_item_title, exchange.owner_item_title, exchange.other_user_username]
+      .some(text => text.toLowerCase().includes(term)) &&
+    (groupFilter === 'all' || groupOf(exchange.status) === groupFilter)
+  );
+
+  if (loading) return <Loading fullScreen text="Cargando intercambios..." />;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -94,9 +72,9 @@ export default function Exchanges() {
               Publicar Item
             </Button>
           </Link>
-          <Link href="/categories">
+          <Link href="/explore">
             <Button variant="outline">
-              Explorar Categorías
+              Explorar Items
             </Button>
           </Link>
           <Link href="/items">
@@ -107,44 +85,26 @@ export default function Exchanges() {
         </div>
 
         {/* Stats */}
-        <div className="mb-8 grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="bg-white rounded-lg shadow p-4">
-            <div className="flex items-center">
-              <Clock className="h-8 w-8 text-yellow-600" />
+        <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {Object.entries(GROUPS).map(([key, { label, icon: Icon, color }]) => (
+            <div key={key} className="bg-white rounded-lg shadow p-4 flex items-center">
+              <Icon className={`h-8 w-8 ${color}`} />
               <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Pendientes</p>
-                <p className="text-2xl font-bold text-gray-900">0</p>
+                <p className="text-sm font-medium text-gray-600">{label}</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {exchanges.filter(exchange => groupOf(exchange.status) === key).length}
+                </p>
               </div>
             </div>
-          </div>
-          <div className="bg-white rounded-lg shadow p-4">
-            <div className="flex items-center">
-              <ArrowUpDown className="h-8 w-8 text-blue-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">En Proceso</p>
-                <p className="text-2xl font-bold text-gray-900">0</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg shadow p-4">
-            <div className="flex items-center">
-              <CheckCircle className="h-8 w-8 text-green-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Completados</p>
-                <p className="text-2xl font-bold text-gray-900">0</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg shadow p-4">
-            <div className="flex items-center">
-              <XCircle className="h-8 w-8 text-red-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Cancelados</p>
-                <p className="text-2xl font-bold text-gray-900">0</p>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
+
+        {error && (
+          <div role="alert" className="mb-8 rounded-lg bg-red-50 border border-red-200 p-4 text-red-700">
+            {error}{' '}
+            <button onClick={load} className="font-medium underline">Reintentar</button>
+          </div>
+        )}
 
         {/* Filters */}
         <div className="mb-8 flex flex-col sm:flex-row gap-4">
@@ -160,120 +120,76 @@ export default function Exchanges() {
           </div>
           
           <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            value={groupFilter}
+            onChange={(e) => setGroupFilter(e.target.value)}
+            aria-label="Filtrar por estado"
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900"
           >
-            <option value="Todos">Todos los estados</option>
-            <option value="Pendiente confirmación">Pendiente confirmación</option>
-            <option value="En proceso">En proceso</option>
-            <option value="Completado">Completado</option>
-            <option value="Cancelado">Cancelado</option>
+            <option value="all">Todos los estados</option>
+            {Object.entries(GROUPS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </div>
 
         {/* Exchanges List */}
         <div className="space-y-6">
           {filteredExchanges.map((exchange) => {
-            const StatusIcon = statusConfig[exchange.status as keyof typeof statusConfig].icon;
+            const status = exchangeStatus(exchange.status);
             return (
-              <div key={exchange.id} className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
-                <div className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <StatusIcon className="h-6 w-6 text-gray-400" />
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900">
-                          Intercambio #{exchange.id}
-                        </h3>
-                        <p className="text-sm text-gray-500">
-                          Iniciado el {exchange.createdAt}
-                        </p>
-                      </div>
-                    </div>
-                    <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
-                      statusConfig[exchange.status as keyof typeof statusConfig].color
-                    }`}>
-                      {exchange.status}
+              <div key={exchange.id} className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      Con{' '}
+                      <Link href={`/users/${exchange.other_user_id}`} className="text-green-600 hover:text-green-700">
+                        @{exchange.other_user_username}
+                      </Link>
+                      {exchange.other_user_rating ? (
+                        <span className="ml-2 text-sm font-normal text-yellow-600">★ {exchange.other_user_rating.toFixed(1)}</span>
+                      ) : null}
+                    </h3>
+                    <p className="text-sm text-gray-500">Iniciado el {formatDate(exchange.created_at)}</p>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {exchange.requires_action && (
+                      <span className="px-3 py-1 text-sm font-semibold rounded-full bg-orange-100 text-orange-800">
+                        Requiere tu acción
+                      </span>
+                    )}
+                    <span className={`px-3 py-1 text-sm font-semibold rounded-full ${status.className}`}>
+                      {status.label}
                     </span>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* My Item */}
-                    <div className="text-center">
-                      <h4 className="text-sm font-medium text-gray-900 mb-2">Mi Item</h4>
-                      <div className="bg-gray-100 rounded-lg p-4">
-                        <div className="w-16 h-16 bg-gray-200 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                          <Package className="h-8 w-8 text-gray-400" />
-                        </div>
-                        <p className="text-sm font-medium text-gray-900">{exchange.myItem.name}</p>
-                      </div>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+                  {[
+                    { label: 'Objeto ofrecido', title: exchange.requester_item_title, image: exchange.requester_item_image },
+                    { label: 'Objeto solicitado', title: exchange.owner_item_title, image: exchange.owner_item_image }
+                  ].map((side, index) => (
+                    <div key={side.label} className={`bg-gray-100 rounded-lg p-4 text-center ${index === 1 ? 'order-3' : 'order-1'}`}>
+                      <p className="text-sm text-gray-600 mb-2">{side.label}</p>
+                      <ItemImage src={side.image} alt={side.title} className="h-16 w-16 rounded-lg mx-auto mb-2" />
+                      <p className="text-sm font-medium text-gray-900">{side.title}</p>
                     </div>
+                  ))}
+                  <ArrowUpDown className="order-2 h-8 w-8 rotate-90 text-green-600" />
+                </div>
 
-                    {/* Exchange Arrow */}
-                    <div className="flex items-center justify-center">
-                      <div className="text-center">
-                        <ArrowUpDown className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                        <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                            <User className="h-4 w-4 text-gray-400" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">{exchange.partner.name}</p>
-                            <p className="text-xs text-gray-500">★ {exchange.partner.rating}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                {exchange.meeting_date && (
+                  <p className="mt-4 text-sm text-gray-600">Encuentro: {formatDate(exchange.meeting_date, true)}</p>
+                )}
 
-                    {/* Their Item */}
-                    <div className="text-center">
-                      <h4 className="text-sm font-medium text-gray-900 mb-2">Su Item</h4>
-                      <div className="bg-gray-100 rounded-lg p-4">
-                        <div className="w-16 h-16 bg-gray-200 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                          <Package className="h-8 w-8 text-gray-400" />
-                        </div>
-                        <p className="text-sm font-medium text-gray-900">{exchange.theirItem.name}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Last Message */}
-                  <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <MessageCircle className="h-4 w-4 text-gray-400" />
-                        <p className="text-sm text-gray-600">{exchange.lastMessage}</p>
-                      </div>
-                      {exchange.unreadMessages > 0 && (
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                          {exchange.unreadMessages} nuevos
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="mt-4 flex gap-3">
-                    <Link href={`/exchanges/${exchange.id}`} className="flex-1">
-                      <Button variant="outline" className="w-full">
-                        Ver detalles
-                      </Button>
-                    </Link>
-                    <Link href={`/exchanges/${exchange.id}/chat`}>
-                      <Button variant="outline">
-                        <MessageCircle className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                    {exchange.status === 'Pendiente confirmación' && (
-                      <Button 
-                        className="bg-green-600 hover:bg-green-700"
-                        onClick={() => handleConfirmExchange(exchange.id)}
-                      >
-                        Confirmar
-                      </Button>
-                    )}
-                  </div>
+                <div className="mt-4 flex gap-3">
+                  <Link href={`/exchanges/${exchange.id}`} className="flex-1">
+                    <Button variant={exchange.requires_action ? 'primary' : 'outline'} className="w-full">
+                      {exchange.requires_action ? 'Responder' : 'Ver detalles'}
+                    </Button>
+                  </Link>
+                  <Link href={`/messages/chat?user_id=${exchange.other_user_id}&exchange_id=${exchange.id}`}>
+                    <Button variant="outline" aria-label={`Escribir a ${exchange.other_user_username}`}>
+                      <MessageCircle className="h-5 w-5" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             );
@@ -281,19 +197,19 @@ export default function Exchanges() {
         </div>
 
         {/* Empty State */}
-        {filteredExchanges.length === 0 && (
+        {!error && filteredExchanges.length === 0 && (
           <div className="text-center py-12">
             <ArrowUpDown className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No se encontraron intercambios</h3>
             <p className="mt-1 text-sm text-gray-500">
-              {searchTerm || statusFilter !== 'Todos' 
+              {searchTerm || groupFilter !== 'all' 
                 ? 'Intenta ajustar los filtros de búsqueda.'
                 : 'Aún no tienes intercambios. ¡Explora items disponibles para comenzar!'
               }
             </p>
-            {!searchTerm && statusFilter === 'Todos' && (
+            {!searchTerm && groupFilter === 'all' && (
               <div className="mt-6">
-                <Link href="/categories">
+                <Link href="/explore">
                   <Button>
                     Explorar items
                   </Button>

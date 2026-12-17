@@ -131,7 +131,7 @@ async def create_exchange(
         status=ExchangeStatus.PENDING,
         requires_additional_payment=bool(exchange_data.proposed_cash_difference),
         additional_payment_amount=(
-            float(exchange_data.proposed_cash_difference) if exchange_data.proposed_cash_difference else None
+            str(exchange_data.proposed_cash_difference) if exchange_data.proposed_cash_difference else None
         ),
     )
     
@@ -543,7 +543,7 @@ async def update_exchange(
     if exchange_update.proposed_cash_difference is not None:
         amount = float(exchange_update.proposed_cash_difference)
         exchange.requires_additional_payment = amount > 0
-        exchange.additional_payment_amount = amount if amount > 0 else None
+        exchange.additional_payment_amount = str(exchange_update.proposed_cash_difference) if amount > 0 else None
 
     return await _reload(db, exchange, current_user)
 
@@ -619,15 +619,15 @@ async def arrange_meeting(
         )
 
     is_requester = current_user.id == exchange.requester_id
-    exchange.meeting_datetime = meeting_info.meeting_date
+    when = meeting_info.meeting_date
+    exchange.meeting_datetime = when.astimezone(timezone.utc) if when.tzinfo else when
     exchange.meeting_location = meeting_info.meeting_location
     exchange.meeting_confirmed_by_requester = is_requester
     exchange.meeting_confirmed_by_owner = not is_requester
     exchange.status = ExchangeStatus.CONFIRMED
     exchange.confirmed_at = None
 
-    when = meeting_info.meeting_date.strftime("%Y-%m-%d %H:%M")
-    summary = f"Encuentro propuesto para el {when} en {meeting_info.meeting_location}."
+    summary = f"Encuentro propuesto para el {when:%Y-%m-%d %H:%M} en {meeting_info.meeting_location}."
     if meeting_info.meeting_notes:
         summary += f" Notas: {meeting_info.meeting_notes}"
     db.add(Message(

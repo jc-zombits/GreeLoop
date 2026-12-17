@@ -3,50 +3,33 @@
 import React, { useState } from 'react';
 import { Plus, Search, Grid, List, Eye, Edit, Trash2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { useItems, useDeleteItem } from '@/hooks/useItems';
-// import { useAuth } from '@/hooks/useAuth';
+import { ItemImage } from '@/components/ui/ItemImage';
+import { useMyItems } from '@/hooks/useItems';
 import { Loading } from '@/components/ui/Loading';
+import api from '@/lib/api';
+import { errorMessage, formatDate, ITEM_STATUS_CLASSES } from '@/lib/mappers';
 import Link from 'next/link';
 
-// Datos estáticos removidos - ahora usamos el hook useItems
-
-const statusColors = {
-  available: 'bg-green-100 text-green-800',
-  exchanging: 'bg-yellow-100 text-yellow-800',
-  exchanged: 'bg-gray-100 text-gray-800',
-};
-
-const statusLabels = {
-  available: 'Disponible',
-  exchanging: 'En intercambio',
-  exchanged: 'Intercambiado',
-};
-
-const getStatusClass = (status: string) => {
-  const key = status.toLowerCase();
-  if (statusColors[key as keyof typeof statusColors]) return statusColors[key as keyof typeof statusColors];
-  if (status === 'Disponible') return statusColors.available;
-  if (status === 'En intercambio') return statusColors.exchanging;
-  if (status === 'Intercambiado') return statusColors.exchanged;
-  return 'bg-gray-100 text-gray-800';
-};
+const getStatusClass = (status: string) => ITEM_STATUS_CLASSES[status] ?? 'bg-gray-100 text-gray-800';
 
 export default function Items() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('Todos');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
-  // const { user } = useAuth();
-  const { items = [], loading, error } = useItems();
-  const deleteItemMutation = useDeleteItem();
+  const { items, loading, error, refetch } = useMyItems();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDeleteItem = async (itemId: string) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar este item?')) {
-      try {
-        await deleteItemMutation.deleteItem(String(itemId));
-      } catch (error) {
-        console.error('Error al eliminar item:', error);
-      }
+    if (!window.confirm('¿Estás seguro de que quieres eliminar este item?')) return;
+    setDeletingId(itemId);
+    try {
+      await api.items.delete(itemId);
+      await refetch();
+    } catch (err) {
+      alert(errorMessage(err, 'No se pudo eliminar el item'));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -59,16 +42,16 @@ export default function Items() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Error al cargar items</h2>
-          <p className="text-gray-600">Hubo un problema al cargar tus items. Por favor, intenta de nuevo.</p>
+          <p className="text-gray-600">{error}</p>
+          <Button className="mt-4" onClick={refetch}>Reintentar</Button>
         </div>
       </div>
     );
   }
 
   const filteredItems = items.filter(item => {
-    const matchesSearch = (item.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (item.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (item.category || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         item.category.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'Todos' || item.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -112,8 +95,9 @@ export default function Items() {
           >
             <option value="Todos">Todos los estados</option>
             <option value="Disponible">Disponible</option>
-            <option value="En intercambio">En intercambio</option>
+            <option value="Reservado">Reservado</option>
             <option value="Intercambiado">Intercambiado</option>
+            <option value="Inactivo">Inactivo</option>
           </select>
           
           <div className="flex gap-2">
@@ -139,19 +123,14 @@ export default function Items() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
-                <div className="aspect-w-16 aspect-h-9 bg-gray-200 rounded-t-lg">
-                  <div className="w-full h-48 bg-gray-200 rounded-t-lg flex items-center justify-center">
-                    <Package className="h-12 w-12 text-gray-400" />
-                  </div>
-                </div>
+                <ItemImage src={item.images[0]} alt={item.name} className="h-48 w-full rounded-t-lg" />
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-2">
                     <h3 className="text-lg font-semibold text-gray-900 line-clamp-1">{item.name}</h3>
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusClass(item.status)}`}>
-                      {statusLabels[item.status as keyof typeof statusLabels] || item.status}
+                      {item.status}
                     </span>
                   </div>
-                  <p className="text-gray-600 text-sm mb-3 line-clamp-2">{item.description}</p>
                   <div className="flex justify-between items-center text-sm text-gray-500 mb-4">
                     <span>{item.category || 'Sin categoría'}</span>
                     <div className="flex items-center">
@@ -175,7 +154,7 @@ export default function Items() {
                       size="sm" 
                       className="text-red-600 hover:text-red-700"
                       onClick={() => handleDeleteItem(item.id)}
-                      disabled={deleteItemMutation.loading}
+                      disabled={deletingId === item.id}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -191,24 +170,21 @@ export default function Items() {
                 <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
-                        <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
-                          <Package className="h-8 w-8 text-gray-400" />
-                        </div>
+                        <ItemImage src={item.images[0]} alt={item.name} className="h-16 w-16 rounded-lg" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3">
                             <h3 className="text-lg font-semibold text-gray-900 truncate">{item.name}</h3>
                             <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusClass(item.status)}`}>
-                              {statusLabels[item.status as keyof typeof statusLabels] || item.status}
+                              {item.status}
                             </span>
                           </div>
-                          <p className="text-gray-600 mt-1 line-clamp-2">{item.description}</p>
                         <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                           <span>{item.category || 'Sin categoría'}</span>
                           <div className="flex items-center">
                             <Eye className="h-4 w-4 mr-1" />
                             {item.views || 0} vistas
                           </div>
-                          <span>Publicado: {item.createdAt}</span>
+                          <span>Publicado: {formatDate(item.createdAt)}</span>
                         </div>
                       </div>
                     </div>
@@ -228,7 +204,7 @@ export default function Items() {
                         size="sm" 
                         className="text-red-600 hover:text-red-700"
                         onClick={() => handleDeleteItem(item.id)}
-                        disabled={deleteItemMutation.loading}
+                        disabled={deletingId === item.id}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
