@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.4 (2026-12-17)
+
+### Errores corregidos
+- La página de comunidad respondía 500 en bases creadas antes de que las publicaciones tuvieran tipo: faltaba la migración que añade `post_type` a `community_feed_posts`.
+
+### Notas de actualización
+- Ejecutar `alembic upgrade head` en `backend/`.
+
 ## v0.5.3 (2026-12-17)
 
 ### Seguridad
