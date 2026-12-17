@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from typing import Optional
 from uuid import UUID
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import traceback
 import logging
 
@@ -306,7 +306,7 @@ async def refresh_company_token(
         # Actualizar sesión
         session.access_token = new_access_token
         session.refresh_token = new_refresh_token
-        session.last_activity = datetime.utcnow()
+        session.last_activity = datetime.now(timezone.utc)
         
         await db.commit()
         await db.refresh(session)
@@ -436,7 +436,7 @@ async def recompute_and_persist_company_rewards(
 
     current_company.reward_points = points
     current_company.reward_tier = tier
-    current_company.updated_at = datetime.utcnow()
+    current_company.updated_at = datetime.now(timezone.utc)
 
     event = RewardEvent(
         actor_id=current_company.id,
@@ -477,7 +477,7 @@ async def logout_company(
             for session in sessions:
                 session.is_active = False
                 session.is_revoked = True
-                session.revoked_at = datetime.utcnow()
+                session.revoked_at = datetime.now(timezone.utc)
             
             await db.commit()
             
@@ -510,7 +510,7 @@ async def logout_company(
             
             session.is_active = False
             session.is_revoked = True
-            session.revoked_at = datetime.utcnow()
+            session.revoked_at = datetime.now(timezone.utc)
             
             await db.commit()
             

@@ -87,8 +87,22 @@ class Notification(Base):
         """Verificar si la notificación ha expirado"""
         if self.expires_at is None:
             return False
-        from datetime import datetime
-        return datetime.utcnow() > self.expires_at
+        from datetime import datetime, timezone
+        return datetime.now(timezone.utc) > self.expires_at
+    
+    @property
+    def time_ago(self) -> str:
+        """Tiempo transcurrido, para mostrar"""
+        from datetime import datetime, timezone
+        minutes = int((datetime.now(timezone.utc) - self.created_at).total_seconds() // 60)
+        if minutes < 1:
+            return "Hace un momento"
+        if minutes < 60:
+            return f"Hace {minutes} min"
+        if minutes < 24 * 60:
+            return f"Hace {minutes // 60} h"
+        days = minutes // (24 * 60)
+        return "Hace 1 día" if days == 1 else f"Hace {days} días"
     
     @property
     def priority_display(self) -> str:

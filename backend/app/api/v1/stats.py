@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, and_, select
 from typing import Dict, Any
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.core.database import get_db
 from app.models.user import User
@@ -151,7 +151,7 @@ async def get_education_impact_stats(db: AsyncSession = Depends(get_db)):
                 "total_users": total_users,
                 "total_items": total_items,
                 "pending_exchanges": pending_exchanges,
-                "last_updated": datetime.utcnow().isoformat()
+                "last_updated": datetime.now(timezone.utc).isoformat()
             }
         }
         
@@ -168,7 +168,7 @@ async def get_platform_metrics(db: AsyncSession = Depends(get_db)):
     """
     try:
         # Métricas de los últimos 30 días
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         
         recent_exchanges_result = await db.execute(
             select(func.count(Exchange.id)).where(Exchange.created_at >= thirty_days_ago)

@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
+from sqlalchemy.orm import selectinload
 from uuid import UUID
 
+from app.api.v1.items import item_list_item
 from app.core.database import get_db
 from app.core.dependencies import require_admin, require_owner_admin, validate_uuid
 from app.models.user import User
@@ -13,6 +15,12 @@ from app.schemas.item import ItemListItem, ItemStatusUpdate
 from app.schemas.admin import AdminRoleUpdate
 
 router = APIRouter()
+
+
+def _items_query():
+    return select(Item).options(
+        selectinload(Item.owner), selectinload(Item.category), selectinload(Item.images)
+    )
 
 
 @router.get('/users', response_model=list[UserListItem])
@@ -161,24 +169,8 @@ async def list_items_admin(
     admin: User = Depends(require_admin)
 ):
     """Listar ítems (admin)"""
-    result = await db.execute(select(Item))
-    items = result.scalars().all()
-    response = []
-    for it in items:
-        response.append(ItemListItem(
-            id=it.id,
-            title=it.title,
-            slug=str(it.id),
-            condition=it.condition,
-            status=it.status,
-            view_count=it.views_count,
-            interest_count=it.exchange_requests_count,
-            owner_id=it.owner_id,
-            category_id=it.category_id,
-            created_at=it.created_at,
-            updated_at=it.updated_at
-        ))
-    return response
+    result = await db.execute(_items_query().order_by(Item.created_at.desc()))
+    return [item_list_item(item) for item in result.scalars().all()]
 
 
 @router.patch('/items/{item_id}/status', response_model=ItemListItem)
@@ -190,7 +182,7 @@ async def update_item_status_admin(
 ):
     """Actualizar estado de ítem (admin)"""
     iid: UUID = validate_uuid(item_id)
-    result = await db.execute(select(Item).where(Item.id == iid))
+    result = await db.execute(_items_query().where(Item.id == iid))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ítem no encontrado")
@@ -198,19 +190,7 @@ async def update_item_status_admin(
         item.status = status_update.status
     await db.commit()
     await db.refresh(item)
-    return ItemListItem(
-        id=item.id,
-        title=item.title,
-        slug=str(item.id),
-        condition=item.condition,
-        status=item.status,
-        view_count=item.views_count,
-        interest_count=item.exchange_requests_count,
-        owner_id=item.owner_id,
-        category_id=item.category_id,
-        created_at=item.created_at,
-        updated_at=item.updated_at
-    )
+    return item_list_item(item)
 
 
 @router.put('/items/{item_id}/status', response_model=ItemListItem)
@@ -222,7 +202,7 @@ async def update_item_status_admin_put(
 ):
     """Actualizar estado de ítem (admin) usando PUT"""
     iid: UUID = validate_uuid(item_id)
-    result = await db.execute(select(Item).where(Item.id == iid))
+    result = await db.execute(_items_query().where(Item.id == iid))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ítem no encontrado")
@@ -230,16 +210,4 @@ async def update_item_status_admin_put(
         item.status = status_update.status
     await db.commit()
     await db.refresh(item)
-    return ItemListItem(
-        id=item.id,
-        title=item.title,
-        slug=str(item.id),
-        condition=item.condition,
-        status=item.status,
-        view_count=item.views_count,
-        interest_count=item.exchange_requests_count,
-        owner_id=item.owner_id,
-        category_id=item.category_id,
-        created_at=item.created_at,
-        updated_at=item.updated_at
-    )
+    return item_list_item(item)

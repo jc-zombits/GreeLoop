@@ -6,7 +6,7 @@ from typing import Optional, List
 from uuid import UUID
 import os
 import shutil
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.core.database import get_db
 from app.core.dependencies import (
@@ -68,7 +68,7 @@ async def update_user_profile(
     for field, value in update_data.items():
         setattr(current_user, field, value)
     
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(current_user)
     
@@ -109,7 +109,7 @@ async def upload_avatar(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Extensión no permitida. Usa: {', '.join(sorted(allowed_exts))}"
         )
-    filename = f"{current_user.id}_{datetime.utcnow().timestamp()}{file_extension}"
+    filename = f"{current_user.id}_{datetime.now(timezone.utc).timestamp()}{file_extension}"
     file_path = os.path.join(avatar_dir, filename)
     
     # Guardar archivo
@@ -125,7 +125,7 @@ async def upload_avatar(
     # Actualizar URL del avatar en la base de datos
     avatar_url = f"/uploads/avatars/{filename}"
     current_user.avatar_url = avatar_url
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     
     await db.commit()
     
@@ -153,7 +153,7 @@ async def delete_avatar(
         
         # Limpiar URL en la base de datos
         current_user.avatar_url = None
-        current_user.updated_at = datetime.utcnow()
+        current_user.updated_at = datetime.now(timezone.utc)
         await db.commit()
     
     return {"message": "Avatar eliminado exitosamente"}
@@ -297,7 +297,7 @@ async def recompute_and_persist_user_rewards(
     old_tier = current_user.reward_tier or 'Bronce'
     current_user.reward_points = points
     current_user.reward_tier = tier
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     event = RewardEvent(
         actor_id=current_user.id,
         actor_type='user',
@@ -325,7 +325,7 @@ async def redeem_user_reward(
     if not reward or not reward.active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recompensa no disponible")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     if reward.starts_at and reward.starts_at > now:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Recompensa aún no disponible")
     if reward.ends_at and reward.ends_at < now:
@@ -399,7 +399,7 @@ async def get_rewards_catalog(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     result = await db.execute(select(Reward).where(Reward.active == True))
     rewards = result.scalars().all()
 
@@ -712,7 +712,7 @@ async def update_privacy_settings(
     if allow_messages is not None:
         current_user.allow_messages = allow_messages
     
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     
     return {"message": "Configuraciones de privacidad actualizadas"}
@@ -744,7 +744,7 @@ async def update_notification_settings(
     if push_ratings is not None:
         current_user.push_ratings = push_ratings
     
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     
     return {"message": "Configuraciones de notificaciones actualizadas"}
@@ -759,7 +759,7 @@ async def delete_account(
     
     # En lugar de eliminar, desactivamos la cuenta
     current_user.is_active = False
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     
     # Revocar todas las sesiones
     from app.models.user_session import UserSession

@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy.orm import selectinload
 from typing import List, Optional
 from uuid import UUID
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_active_user
@@ -26,6 +27,64 @@ from app.schemas.rating import (
 )
 
 router = APIRouter(tags=["ratings"])
+
+
+def _ratings_query():
+    """Calificaciones con los usuarios e ítems que necesitan las respuestas"""
+    return select(Rating).options(
+        selectinload(Rating.rater),
+        selectinload(Rating.rated),
+        selectinload(Rating.exchange).selectinload(Exchange.requested_item),
+        selectinload(Rating.exchange).selectinload(Exchange.offered_item),
+    )
+
+
+def _stars(rating: Rating) -> str:
+    filled = rating.overall_rating_stars
+    return "★" * filled + "☆" * (5 - filled)
+
+
+def _would_exchange_again(rating: Rating) -> Optional[bool]:
+    return None if rating.would_exchange_again is None else bool(rating.would_exchange_again)
+
+
+def _user_info(user: User) -> dict:
+    return {"id": user.id, "username": user.username, "full_name": user.full_name, "avatar_url": user.avatar_url}
+
+
+def _item_title(item) -> str:
+    return item.title if item else "Ítem eliminado"
+
+
+async def _rating_response(db: AsyncSession, rating_id: UUID) -> RatingResponse:
+    rating = (await db.execute(
+        _ratings_query().where(Rating.id == rating_id).execution_options(populate_existing=True)
+    )).scalar_one()
+    return RatingResponse(
+        id=rating.id,
+        rater_id=rating.rater_id,
+        rated_user_id=rating.rated_id,
+        exchange_id=rating.exchange_id,
+        overall_rating=rating.overall_rating,
+        communication_rating=rating.communication_rating,
+        punctuality_rating=rating.punctuality_rating,
+        item_condition_rating=rating.item_condition_rating,
+        friendliness_rating=rating.friendliness_rating,
+        comment=rating.comment,
+        would_exchange_again=_would_exchange_again(rating),
+        created_at=rating.created_at,
+        updated_at=rating.updated_at,
+        rater=_user_info(rating.rater),
+        rated_user=_user_info(rating.rated),
+        exchange={
+            "id": rating.exchange_id,
+            "requested_item_title": _item_title(rating.exchange.requested_item),
+            "offered_item_title": _item_title(rating.exchange.offered_item),
+        },
+        rating_stars=_stars(rating),
+        recommendation_text=rating.would_exchange_again_text,
+    )
+
 
 @router.post("/", response_model=RatingResponse)
 async def create_rating(
@@ -100,28 +159,7 @@ async def create_rating(
     db.add(notification)
     await db.commit()
     
-    # Obtener información del usuario calificado para la respuesta
-    rated_user_query = select(User).where(User.id == rating_data.rated_user_id)
-    rated_user_result = await db.execute(rated_user_query)
-    rated_user = rated_user_result.scalar_one()
-    
-    return RatingResponse(
-        id=new_rating.id,
-        rater_id=new_rating.rater_id,
-        rated_id=new_rating.rated_id,
-        exchange_id=new_rating.exchange_id,
-        overall_rating=new_rating.overall_rating,
-        communication_rating=new_rating.communication_rating,
-        punctuality_rating=new_rating.punctuality_rating,
-        item_condition_rating=new_rating.item_condition_rating,
-        friendliness_rating=new_rating.friendliness_rating,
-        comment=new_rating.comment,
-        would_exchange_again=bool(new_rating.would_exchange_again) if new_rating.would_exchange_again is not None else None,
-        created_at=new_rating.created_at,
-        updated_at=new_rating.updated_at,
-        rater_username=current_user.username,
-        rated_username=rated_user.username
-    )
+    return await _rating_response(db, new_rating.id)
 
 @router.get("/", response_model=RatingSearchResponse)
 async def get_ratings(
@@ -136,7 +174,7 @@ async def get_ratings(
     """Obtener calificaciones con filtros y paginación"""
     
     # Construir query base
-    query = select(Rating)
+    query = _ratings_query()
     
     # Si se especifica un user_id, mostrar las calificaciones recibidas por ese usuario
     if user_id:
@@ -166,9 +204,6 @@ async def get_ratings(
     query = query.offset((page - 1) * page_size).limit(page_size)
     
     # Ejecutar query con joins para obtener información de usuarios
-    from sqlalchemy.orm import selectinload
-    query = query.options(selectinload(Rating.rater), selectinload(Rating.rated))
-    
     result = await db.execute(query)
     ratings = result.scalars().all()
     
@@ -195,15 +230,15 @@ async def get_ratings(
     for rating in ratings:
         rating_items.append(RatingListItem(
             id=rating.id,
-            rater_id=rating.rater_id,
-            rated_id=rating.rated_id,
-            exchange_id=rating.exchange_id,
             overall_rating=rating.overall_rating,
             comment=rating.comment,
-            would_exchange_again=bool(rating.would_exchange_again) if rating.would_exchange_again is not None else None,
+            would_exchange_again=_would_exchange_again(rating),
             created_at=rating.created_at,
             rater_username=rating.rater.username,
-            rated_username=rating.rated.username
+            rater_avatar=rating.rater.avatar_url,
+            exchange_item_title=_item_title(rating.exchange.requested_item),
+            rating_stars=_stars(rating),
+            recommendation_text=rating.would_exchange_again_text,
         ))
     
     total_pages = (total + page_size - 1) // page_size
@@ -275,7 +310,7 @@ async def get_user_rating_stats(
         recommendation_percentage = (total_recommendations / total_ratings_received) * 100
         
         # Tendencia reciente (últimos 30 días)
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         recent_ratings = [r for r in received_ratings if r.created_at >= thirty_days_ago]
         if recent_ratings:
             recent_average = sum(r.overall_rating for r in recent_ratings) / len(recent_ratings)
@@ -341,14 +376,14 @@ async def get_pending_ratings(
                 Exchange.owner_id == current_user.id
             )
         )
-    )
+    ).options(selectinload(Exchange.requested_item), selectinload(Exchange.offered_item))
     
     completed_result = await db.execute(completed_exchanges_query)
     completed_exchanges = completed_result.scalars().all()
     
     pending_ratings = []
     overdue_count = 0
-    seven_days_ago = datetime.utcnow() - timedelta(days=7)
+    seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
     
     for exchange in completed_exchanges:
         # Verificar si ya calificó este intercambio
@@ -371,11 +406,13 @@ async def get_pending_ratings(
             other_user = other_user_result.scalar_one()
             
             # Obtener información de los items
-            my_item_title = exchange.requested_item.title if exchange.requester_id == current_user.id else exchange.offered_item.title
-            other_item_title = exchange.offered_item.title if exchange.requester_id == current_user.id else exchange.requested_item.title
+            mine, other = exchange.requested_item, exchange.offered_item
+            if exchange.requester_id == current_user.id:
+                mine, other = other, mine
+            completed_at = exchange.completed_at or exchange.updated_at
             
-            days_since_completion = (datetime.utcnow() - exchange.updated_at).days
-            is_overdue = exchange.updated_at < seven_days_ago
+            days_since_completion = (datetime.now(timezone.utc) - completed_at).days
+            is_overdue = completed_at < seven_days_ago
             
             if is_overdue:
                 overdue_count += 1
@@ -385,9 +422,9 @@ async def get_pending_ratings(
                 other_user_id=other_user.id,
                 other_user_username=other_user.username,
                 other_user_avatar=other_user.avatar_url,
-                my_item_title=my_item_title,
-                other_item_title=other_item_title,
-                completed_at=exchange.updated_at,
+                my_item_title=_item_title(mine),
+                other_item_title=_item_title(other),
+                completed_at=completed_at,
                 days_since_completion=days_since_completion,
                 reminder_sent=False  # TODO: Implementar sistema de recordatorios
             ))
@@ -425,7 +462,7 @@ async def update_rating_settings(
     if settings.push_rating_reminders is not None:
         current_user.push_ratings = settings.push_rating_reminders
     
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(current_user)
     
@@ -468,34 +505,9 @@ async def update_rating(
     if rating_update.would_exchange_again is not None:
         rating.would_exchange_again = 1 if rating_update.would_exchange_again else 0
     
-    rating.updated_at = datetime.utcnow()
+    rating.updated_at = datetime.now(timezone.utc)
     
     await db.commit()
     await db.refresh(rating)
     
-    # Obtener información de usuarios para la respuesta
-    rater_query = select(User).where(User.id == rating.rater_id)
-    rater_result = await db.execute(rater_query)
-    rater = rater_result.scalar_one()
-    
-    rated_query = select(User).where(User.id == rating.rated_id)
-    rated_result = await db.execute(rated_query)
-    rated = rated_result.scalar_one()
-    
-    return RatingResponse(
-        id=rating.id,
-        rater_id=rating.rater_id,
-        rated_id=rating.rated_id,
-        exchange_id=rating.exchange_id,
-        overall_rating=rating.overall_rating,
-        communication_rating=rating.communication_rating,
-        punctuality_rating=rating.punctuality_rating,
-        item_condition_rating=rating.item_condition_rating,
-        friendliness_rating=rating.friendliness_rating,
-        comment=rating.comment,
-        would_exchange_again=bool(rating.would_exchange_again) if rating.would_exchange_again is not None else None,
-        created_at=rating.created_at,
-        updated_at=rating.updated_at,
-        rater_username=rater.username,
-        rated_username=rated.username
-    )
+    return await _rating_response(db, rating.id)

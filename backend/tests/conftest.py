@@ -1,4 +1,9 @@
-"""Fixtures de prueba: API sobre una base SQLite en memoria, aislada por test."""
+"""Fixtures de prueba: API sobre una base vacía en cada test.
+
+Por defecto usa SQLite en memoria. Con TEST_DATABASE_URL se usa esa base
+(p. ej. PostgreSQL, como en producción). ¡Sus tablas se BORRAN en cada test!
+Por seguridad, el nombre de la base debe terminar en "_test".
+"""
 import os
 
 # Configurar antes de importar la app
@@ -11,7 +16,8 @@ os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="greenloop-test-uploads-")
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.engine import make_url
+from sqlalchemy.pool import NullPool, StaticPool
 
 from datetime import timezone
 
@@ -42,15 +48,25 @@ _SQLITE_DATETIME.result_processor = _tz_result_processor
 from app.core.database import Base, get_db
 from app.main import app
 
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+if TEST_DATABASE_URL and not (make_url(TEST_DATABASE_URL).database or "").endswith("_test"):
+    raise RuntimeError('La base de TEST_DATABASE_URL debe terminar en "_test": los tests borran sus tablas')
+
 
 @pytest_asyncio.fixture
 async def engine():
-    eng = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
+    if TEST_DATABASE_URL:
+        # NullPool: cada test tiene su propio event loop y asyncpg no puede compartir conexiones
+        eng = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
+    else:
+        eng = create_async_engine(
+            "sqlite+aiosqlite:///:memory:",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
     async with eng.begin() as conn:
+        if TEST_DATABASE_URL:
+            await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield eng
     await eng.dispose()

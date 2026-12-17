@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_
 from typing import List, Optional
 from uuid import UUID
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_active_user
@@ -67,7 +67,7 @@ async def get_notifications(
     stats_query = select(
         func.count().filter(Notification.is_read == False).label('unread_count'),
         func.count().filter(Notification.priority == NotificationPriority.HIGH).label('high_priority_count'),
-        func.count().filter(Notification.expires_at < datetime.utcnow()).label('expired_count')
+        func.count().filter(Notification.expires_at < datetime.now(timezone.utc)).label('expired_count')
     ).where(
         and_(
             Notification.user_id == current_user.id,
@@ -146,7 +146,7 @@ async def mark_notifications_read(
     marked_count = 0
     for notification in notifications:
         notification.is_read = True
-        notification.read_at = datetime.utcnow()
+        notification.read_at = datetime.now(timezone.utc)
         marked_count += 1
     
     await db.commit()
@@ -219,7 +219,7 @@ async def get_notification_stats(
     priorities = priority_stats.first()
     
     # Estadísticas de tiempo
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
     week_ago = today - timedelta(days=7)
     month_ago = today - timedelta(days=30)
@@ -289,7 +289,7 @@ async def update_notification_settings(
     if settings.rating_notifications is not None:
         current_user.email_ratings = settings.rating_notifications
     
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(current_user)
     

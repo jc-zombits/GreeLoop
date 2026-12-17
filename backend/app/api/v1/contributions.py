@@ -275,6 +275,7 @@ async def get_contribution(
         # Incrementar contador de vistas
         contribution.views_count += 1
         await db.commit()
+        await db.refresh(contribution, ["updated_at"])  # la base lo recalcula al guardar
         
         return contribution
         

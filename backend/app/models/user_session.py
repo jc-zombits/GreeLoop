@@ -249,7 +249,7 @@ class UserSession(Base):
         
         # Verificar si la sesión ha estado inactiva por mucho tiempo
         if self.last_activity:
-            inactive_hours = (datetime.utcnow() - self.last_activity).total_seconds() / 3600
+            inactive_hours = (datetime.now(timezone.utc) - self.last_activity).total_seconds() / 3600
             if inactive_hours > 24 * 7:  # Más de una semana inactiva
                 suspicious.append("Sesión inactiva por más de una semana")
         

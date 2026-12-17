@@ -38,7 +38,8 @@ Trueque Verde 2.0 es una plataforma global de intercambio sostenible que facilit
 - **Base de Datos**: PostgreSQL
 - **ORM**: SQLAlchemy 2.0 en modo **async** (`AsyncSession` + `asyncpg`) + Alembic
 - **Autenticación**: JWT (access + refresh) con sesiones guardadas en `user_sessions`
-- **Tests**: pytest + pytest-asyncio + httpx sobre SQLite en memoria
+- **Tests**: pytest + httpx (SQLite en memoria o PostgreSQL) y Vitest en el frontend
+- **CI**: GitHub Actions en cada push a `main` y en cada pull request
 - *Redis y Celery están previstos pero todavía no se usan*
 
 ### Frontend
@@ -269,7 +270,7 @@ Los tests usan SQLite en memoria, así que no necesitan Postgres ni tocan tu bas
 
 ```bash
 cd backend
-pip install -r requirements.txt aiosqlite pytest pytest-asyncio httpx
+pip install -r requirements.txt
 
 # Todos los tests
 python -m pytest -q
@@ -285,14 +286,19 @@ python -m pytest tests/test_exchanges.py -q
 | `tests/test_exchanges.py` | Flujo completo de intercambio, rechazo, cancelación y permisos |
 | `tests/test_messages.py` | Conversaciones, chat de intercambio y permisos |
 | `tests/test_categories.py` | CRUD de categorías (admin), importación y exportación |
+| `tests/test_ratings_community.py` | Calificaciones, notificaciones, comunidad, contribuciones y administración |
+| `tests/test_frontend_contract.py` | Formatos y rutas de los que depende el frontend |
+| `tests/test_smoke.py` | Ninguna ruta GET responde 500 |
+
+Para probar sobre PostgreSQL, como en producción, crea una base **vacía** cuyo nombre termine en `_test` (sus tablas se borran en cada prueba) y define `TEST_DATABASE_URL`, por ejemplo `postgresql+asyncpg://usuario:clave@localhost:5432/greenloop_test`.
 
 ### Frontend
 ```bash
 # Ejecutar tests
-docker-compose exec frontend npm test
+cd frontend && npm test
 
 # Tests en modo watch
-docker-compose exec frontend npm run test:watch
+npx vitest
 ```
 
 ## 📚 Documentación
@@ -360,7 +366,8 @@ Al crear un tag `vX.Y.Z` y pushearlo, el workflow `Changelog & Release` publicar
 - [ ] Unificar manejo de sesión en el frontend (`apiClient` en todas las páginas)
 - [ ] Notificaciones generadas por los eventos (intercambios, mensajes)
 - [ ] Rate limiting y CORS de producción
-- [ ] CI (tests en cada push) y deploy
+- [x] CI: pruebas en cada push
+- [ ] Deploy automático
 
 ### Fase 2: Mejoras (8 semanas)
 - [x] Sistema de recompensas

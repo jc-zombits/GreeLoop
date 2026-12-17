@@ -799,6 +799,6 @@ async def report_exchange_problem(
     # TODO: Implementar sistema de reportes
     return {
         "message": "Reporte enviado exitosamente",
-        "reference_number": f"EXC-RPT-{datetime.utcnow().timestamp()}",
+        "reference_number": f"EXC-RPT-{datetime.now(timezone.utc).timestamp()}",
         "support_contact": "support@greenloop.com"
     }

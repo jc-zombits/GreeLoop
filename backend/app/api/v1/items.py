@@ -55,7 +55,7 @@ def save_item_image(file: UploadFile, item_id: UUID) -> tuple[str, dict]:
     
     # Generar nombre único para el archivo
     file_extension = os.path.splitext(file.filename)[1].lower()
-    filename = f"{item_id}_{datetime.utcnow().timestamp()}{file_extension}"
+    filename = f"{item_id}_{datetime.now(timezone.utc).timestamp()}{file_extension}"
     file_path = os.path.join(items_dir, filename)
     
     # Guardar archivo
@@ -811,7 +811,7 @@ async def report_item(
     # TODO: Implementar sistema de reportes
     return {
         "message": "Reporte enviado exitosamente",
-        "reference_number": f"RPT-{datetime.utcnow().timestamp()}"
+        "reference_number": f"RPT-{datetime.now(timezone.utc).timestamp()}"
     }
 
 

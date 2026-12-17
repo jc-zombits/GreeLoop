@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.5.1 (2026-12-17)
+
+### Pruebas e integración continua
+- Nuevo flujo `.github/workflows/ci.yml`: en cada push a `main` y en cada pull request ejecuta las pruebas del backend (en SQLite y en PostgreSQL 16) y, en el frontend, tipos, lint, pruebas y build.
+- Backend: 33 pruebas (antes 28). Nuevas: calificaciones, notificaciones, comunidad, contribuciones de empresas, administración y una prueba de humo que recorre todas las rutas GET. Con `TEST_DATABASE_URL` se ejecutan sobre PostgreSQL.
+- Frontend: primeras pruebas con Vitest (26): renovación de sesión, mensajes de error, rutas protegidas y conversión de datos.
+
+### Errores corregidos (los encontraron las pruebas nuevas)
+- Crear, editar o listar calificaciones respondía 500 (al crear, además, la calificación sí quedaba guardada).
+- La lista de calificaciones pendientes fallaba y mostraba los títulos de los ítems al revés.
+- La lista de notificaciones fallaba en cuanto existía una notificación.
+- El detalle de una contribución de empresa y la gestión de ítems del panel de administración respondían 500.
+- Las fechas se guardaban sin zona horaria y quedaban desfasadas (5 horas en Colombia); ahora se usa UTC.
+
+### Dependencias
+- `requirements.txt` coincide con las versiones probadas (Python 3.13) y fija `bcrypt`.
+- Se versiona `frontend/package-lock.json` y se declaran `date-fns` y `@types/leaflet`, que se usaban sin estar en `package.json`.
+
 ## v0.5.0 (2026-12-17)
 
 ### Frontend

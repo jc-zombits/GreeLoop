@@ -3,7 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 import traceback
 from uuid import UUID
@@ -422,7 +422,7 @@ async def auth_status(
     return AuthStatusResponse(
         authenticated=True,
         user_id=current_user.id,
-        expires_at=datetime.utcnow() + timedelta(hours=1),  # Aproximado
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=1),  # Aproximado
         requires_email_verification=not current_user.email_verified,
         requires_two_factor=False  # Por implementar
     )
@@ -536,7 +536,7 @@ async def change_password(
     
     # Actualizar contraseña
     current_user.hashed_password = get_password_hash(password_data.new_password)
-    current_user.updated_at = datetime.utcnow()
+    current_user.updated_at = datetime.now(timezone.utc)
     
     # Revocar todas las sesiones excepto la actual
     await UserSession.revoke_all_user_sessions(db, current_user.id)
@@ -596,7 +596,7 @@ async def verify_email(
         )
     
     user.email_verified = True
-    user.updated_at = datetime.utcnow()
+    user.updated_at = datetime.now(timezone.utc)
     await db.commit()
     
     return {"message": "Email verificado exitosamente"}
@@ -642,7 +642,7 @@ async def reset_password(
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     user.hashed_password = get_password_hash(reset_data.new_password)
-    user.updated_at = datetime.utcnow()
+    user.updated_at = datetime.now(timezone.utc)
     await UserSession.revoke_all_user_sessions(db, user.id)
     await db.commit()
     return {"message": "Contraseña restablecida exitosamente"}
